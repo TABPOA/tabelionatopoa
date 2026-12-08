@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AtoNexo — Relatório de Situação do Sistema</title>
+<meta name="description" content="Relatório atualizado da situação do sistema AtoNexo: funcionamento, testes, uso e próximos passos. Gerado em 08/12/2026.">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy:#0b2545; --navy2:#123a6b; --teal:#0e9594; --emerald:#12a150;
+    --gold:#f2a900; --ink:#17233b; --muted:#5b6b82; --bg:#f4f7fb; --card:#ffffff;
+    --line:#e3eaf3; --danger:#d64545; --amber:#e8a100;
+  }
+  *{ -webkit-tap-highlight-color:transparent; }
+  body{ font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; background:var(--bg); color:var(--ink); }
+  h1,h2,h3,.display-font{ font-family:'Sora','Inter',sans-serif; }
+  .hero{
+    background: radial-gradient(1200px 500px at 85% -10%, rgba(14,149,148,.55), transparent 60%),
+                radial-gradient(900px 420px at -10% 110%, rgba(242,169,0,.35), transparent 55%),
+                linear-gradient(135deg,#0b2545 0%,#123a6b 55%,#0e4a5e 100%);
+    color:#fff; position:relative; overflow:hidden;
+  }
+  .hero::after{ content:""; position:absolute; inset:0; pointer-events:none;
+    background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1px); background-size:26px 26px; opacity:.35; }
+  .hero .container{ position:relative; z-index:2; }
+  .badge-live{ background:rgba(18,161,80,.18); color:#7be3a8; border:1px solid rgba(123,227,168,.45); }
+  .kpi{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); border-radius:1rem; backdrop-filter:blur(6px); transition:transform .25s ease, background .25s ease; }
+  .kpi:hover{ transform:translateY(-4px); background:rgba(255,255,255,.13); }
+  .kpi .num{ font-family:'Sora',sans-serif; font-weight:800; font-size:clamp(1.5rem,5.4vw,2.3rem); line-height:1.05; }
+  .kpi .lbl{ font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:#bcd3ea; }
+  .navbar-atonexo{ background:rgba(11,37,69,.92); backdrop-filter:blur(8px); }
+  .navbar-atonexo .nav-link{ color:#cfe0f2; font-weight:600; font-size:.9rem; }
+  .navbar-atonexo .nav-link:hover,.navbar-atonexo .nav-link.active{ color:#fff; }
+  .section-title{ font-weight:800; letter-spacing:-.01em; }
+  .section-sub{ color:var(--muted); max-width:720px; }
+  .card{ border:1px solid var(--line); border-radius:1.1rem; box-shadow:0 6px 24px rgba(11,37,69,.06); }
+  .card-hover{ transition:transform .25s ease, box-shadow .25s ease; }
+  .card-hover:hover{ transform:translateY(-4px); box-shadow:0 14px 34px rgba(11,37,69,.13); }
+  .icon-tile{ width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.45rem; color:#fff; flex:0 0 auto; }
+  .bg-navy{ background:linear-gradient(135deg,#0b2545,#1b4d89); }
+  .bg-teal{ background:linear-gradient(135deg,#0e9594,#0b6e6d); }
+  .bg-gold{ background:linear-gradient(135deg,#f2a900,#d18a00); }
+  .bg-green{ background:linear-gradient(135deg,#12a150,#0b7a3c); }
+  .bg-red{ background:linear-gradient(135deg,#d64545,#a82e2e); }
+  .bg-violet{ background:linear-gradient(135deg,#6c5ce7,#4a3fb5); }
+  .check-item{ display:flex; gap:.65rem; align-items:flex-start; padding:.55rem 0; border-bottom:1px dashed var(--line); }
+  .check-item:last-child{ border-bottom:0; }
+  .check-item i{ color:var(--emerald); font-size:1.15rem; margin-top:.1rem; }
+  .step-dot{ width:44px; height:44px; border-radius:50%; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-family:'Sora',sans-serif; flex:0 0 auto; box-shadow:0 0 0 5px rgba(11,37,69,.12); }
+  .step-line{ position:relative; padding-left:0; }
+  .step-line::before{ content:""; position:absolute; left:21px; top:52px; bottom:8px; width:2px; background:linear-gradient(var(--teal),rgba(14,149,148,.15)); }
+  .step-line:last-child::before{ display:none; }
+  .pill{ font-size:.72rem; font-weight:700; letter-spacing:.04em; }
+  .progress{ height:10px; border-radius:99px; background:#e8eef5; }
+  .progress-bar{ border-radius:99px; }
+  .filter-chip{ cursor:pointer; }
+  .filter-chip.active{ background:var(--navy) !important; color:#fff !important; border-color:var(--navy) !important; }
+  .pend-card{ transition:opacity .3s ease, transform .3s ease; }
+  .pend-card.hidden-item{ display:none; }
+  .timeline-item{ position:relative; padding-left:2.1rem; padding-bottom:1.35rem; }
+  .timeline-item::before{ content:""; position:absolute; left:.62rem; top:1.6rem; bottom:0; width:2px; background:var(--line); }
+  .timeline-item:last-child::before{ display:none; }
+  .timeline-dot{ position:absolute; left:0; top:.2rem; width:1.35rem; height:1.35rem; border-radius:50%; background:var(--teal); border:3px solid #fff; box-shadow:0 0 0 2px var(--teal); }
+  .timeline-item.hot .timeline-dot{ background:var(--gold); box-shadow:0 0 0 2px var(--gold); }
+  .reveal{ opacity:0; transform:translateY(22px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in{ opacity:1; transform:none; }
+  @keyframes floaty{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-10px); } }
+  .floaty{ animation:floaty 5s ease-in-out infinite; }
+  @keyframes pulse-ring{ 0%{ box-shadow:0 0 0 0 rgba(18,161,80,.45); } 70%{ box-shadow:0 0 0 12px rgba(18,161,80,0); } 100%{ box-shadow:0 0 0 0 rgba(18,161,80,0); } }
+  .pulse-dot{ animation:pulse-ring 2s infinite; }
+  .accordion-button:not(.collapsed){ background:#eaf3fb; color:var(--navy); font-weight:700; }
+  .accordion-button:focus{ box-shadow:none; border-color:var(--line); }
+  .table-status td{ vertical-align:middle; }
+  .chart-wrap{ position:relative; height:260px; }
+  .chart-wrap.tall{ height:290px; }
+  .hero-illus{ max-width:100%; height:auto; }
+  .foot{ background:var(--navy); color:#bcd3ea; }
+  .foot strong{ color:#fff; }
+  @media (max-width:575.98px){
+    .chart-wrap{ height:240px; }
+    .kpi .num{ font-size:1.45rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-atonexo sticky-top shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#top">
+      <span class="badge rounded-pill bg-teal px-2 py-1"><i class="bi bi-bank2"></i></span>
+      AtoNexo <small class="fw-normal text-white-50 d-none d-sm-inline">· Relatório de Situação</small>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navRel" aria-controls="navRel" aria-expanded="false" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navRel">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#resumo">Resumo</a></li>
+        <li class="nav-item"><a class="nav-link" href="#numeros">Números</a></li>
+        <li class="nav-item"><a class="nav-link" href="#fluxo">Como usar</a></li>
+        <li class="nav-item"><a class="nav-link" href="#testes">Testes</a></li>
+        <li class="nav-item"><a class="nav-link" href="#paginas">Páginas</a></li>
+        <li class="nav-item"><a class="nav-link" href="#decisoes">Decisões</a></li>
+        <li class="nav-item"><a class="nav-link" href="#pendencias">Pendências</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero py-5" id="top">
+  <div class="container py-2">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="badge badge-live rounded-pill px-3 py-2 mb-3"><span class="d-inline-block rounded-circle bg-success pulse-dot me-2" style="width:9px;height:9px;"></span>SISTEMA OPERACIONAL · DADOS DE 08/12/2026 ÀS 06:15</span>
+        <h1 class="display-5 fw-bolder lh-1 mb-3">AtoNexo está<br>funcionando.</h1>
+        <p class="lead text-white-75 mb-4" style="color:#d6e4f2;">Banco reconstruído, <strong class="text-white">3.267 intimações</strong> importadas e classificadas, diligência com GPS, monitoramento e exclusão em massa testados. Este é o retrato fiel do sistema agora — o que já funciona, como usar e o que ainda falta.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="#fluxo" class="btn btn-light btn-lg fw-bold px-4 shadow"><i class="bi bi-play-circle me-2"></i>Como usar o sistema</a>
+          <a href="#pendencias" class="btn btn-outline-light btn-lg fw-semibold px-4"><i class="bi bi-list-check me-2"></i>Ver pendências</a>
+        </div>
+        <p class="mt-3 mb-0 small" style="color:#9db8d2;"><i class="bi bi-shield-check me-1"></i>2º Tabelionato de Protestos de Porto Alegre · Regra de classificação ativa: <strong class="text-white">g-gc-p-v2</strong></p>
+      </div>
+      <div class="col-lg-5 text-center">
+        <svg class="hero-illus floaty" width="340" height="290" viewBox="0 0 340 290" fill="none" aria-label="Ilustração do sistema AtoNexo">
+          <rect x="30" y="40" width="280" height="200" rx="18" fill="rgba(255,255,255,.10)" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+          <rect x="30" y="40" width="280" height="42" rx="18" fill="rgba(255,255,255,.14)"/>
+          <circle cx="52" cy="61" r="6" fill="#ff6b6b"/><circle cx="72" cy="61" r="6" fill="#f2a900"/><circle cx="92" cy="61" r="6" fill="#12a150"/>
+          <rect x="48" y="100" width="120" height="12" rx="6" fill="#ffffff" opacity=".9"/>
+          <rect x="48" y="122" width="180" height="9" rx="4.5" fill="#ffffff" opacity=".45"/>
+          <rect x="48" y="140" width="150" height="9" rx="4.5" fill="#ffffff" opacity=".45"/>
+          <rect x="48" y="168" width="90" height="30" rx="15" fill="#12a150"/>
+          <text x="93" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="Inter,sans-serif">GC · 3.267</text>
+          <rect x="150" y="168" width="110" height="30" rx="15" fill="none" stroke="#f2a900" stroke-width="1.5"/>
+          <text x="205" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#f2a900" font-family="Inter,sans-serif">Pendente</text>
+          <circle cx="272" cy="120" r="34" fill="#0e9594"/>
+          <path d="M272 104 L272 120 L284 128" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="272" cy="120" r="4" fill="#fff"/>
+          <g>
+            <circle cx="60" cy="252" r="16" fill="#f2a900"/>
+            <text x="60" y="258" text-anchor="middle" font-size="15" font-weight="800" fill="#0b2545" font-family="Inter,sans-serif">✓</text>
+            <circle cx="120" cy="252" r="16" fill="#0e9594"/>
+            <text x="120" y="258" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Inter,sans-serif">GPS</text>
+            <circle cx="180" cy="252" r="16" fill="#12a150"/>
+            <text x="180" y="258" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Inter,sans-serif">✓</text>
+            <text x="228" y="258" font-size="12" font-weight="600" fill="#d6e4f2" font-family="Inter,sans-serif">Testado hoje</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mt-4">
+      <div class="col-6 col-lg-3"><div class="kpi p-3 h-100"><div class="num"><span class="counter" data-target="3267">0</span></div><div class="lbl mt-1">Intimações em carteira</div></div></div>
+      <div class="col-6 col-lg-3"><div class="kpi p-3 h-100"><div class="num">R$ <span class="counter" data-target="5.76" data-decimals="2" data-suffix=" mi">0</span></div><div class="lbl mt-1">Valor total em carteira</div></div></div>
+      <div class="col-6 col-lg-3"><div class="kpi p-3 h-100"><div class="num"><span class="counter" data-target="17">0</span> tabelas</div><div class="lbl mt-1">Banco reconstruído</div></div></div>
+      <div class="col-6 col-lg-3"><div class="kpi p-3 h-100"><div class="num"><span class="counter" data-target="14">0</span>/14</div><div class="lbl mt-1">Decisões respondidas</div></div></div>
+    </div>
+  </div>
+</header>
+
+<main class="container py-5">
+
+  <!-- RESUMO -->
+  <section id="resumo" class="reveal mb-5">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-8">
+        <div class="card h-100">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="icon-tile bg-navy"><i class="bi bi-clipboard2-check"></i></div>
+              <div><h2 class="section-title h4 mb-0">Resumo executivo</h2><p class="text-muted small mb-0">O essencial, em 30 segundos</p></div>
+            </div>
+            <p class="mb-2">Na madrugada de <strong>08/12/2026</strong> o AtoNexo saiu do papel e virou sistema de verdade: o banco antigo, com 6 tabelas e categorias incompatíveis com o modelo G/GC/P, foi <strong>reconstruído com 17 tabelas</strong>, com backup completo guardado antes de qualquer mudança.</p>
+            <p class="mb-2">O arquivo <strong>CD291007.261</strong> foi importado: <strong>3.302 títulos</strong>, todos classificados como <strong>GC</strong>, no valor de <strong>R$ 5.837.639,01</strong>. Depois das exclusões de teste e limpeza, restam <strong>3.267 intimações</strong> em carteira, no valor de <strong>R$ 5.762.836,16</strong>.</p>
+            <p class="mb-0">O fluxo completo já foi testado na prática: login por papel, cadastro e importação pelo TI, atribuição pelo administrador, diligência com GPS pelo intimador, finalização por código de ocorrência e <strong>exclusão em massa com relatório prévio</strong> — testada com sucesso <strong>10 de 10</strong> na manhã de hoje.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card h-100" style="background:linear-gradient(160deg,#0b2545,#123a6b);color:#fff;border:0;">
+          <div class="card-body p-4">
+            <h3 class="h5 fw-bold mb-3"><i class="bi bi-speedometer2 me-2"></i>Progresso do projeto</h3>
+            <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><span>Incompatibilidades resolvidas</span><strong>17 / 17</strong></div><div class="progress"><div class="progress-bar bg-success" style="width:100%"></div></div></div>
+            <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><span>Decisões respondidas (D1–D14)</span><strong>14 / 14</strong></div><div class="progress"><div class="progress-bar bg-success" style="width:100%"></div></div></div>
+            <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><span>Páginas ajustadas</span><strong>5 / 5</strong></div><div class="progress"><div class="progress-bar bg-success" style="width:100%"></div></div></div>
+            <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><span>Páginas atualizadas no ar</span><strong>4 / 5</strong></div><div class="progress"><div class="progress-bar" style="width:80%;background:#f2a900"></div></div></div>
+            <p class="small mb-0" style="color:#bcd3ea;">Só falta subir o <strong class="text-white">index.html</strong> novo (correção do consentimento de e-mail). Todo o resto já está no ar.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NÚMEROS / GRÁFICOS -->
+  <section id="numeros" class="reveal mb-5">
+    <h2 class="section-title h3">Os números, ao vivo do banco</h2>
+    <p class="section-sub">Consultados diretamente no Supabase em 08/12/2026 às 06:13. Toque nas legendas dos gráficos para mostrar ou esconder cada parte.</p>
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="card card-hover h-100"><div class="card-body p-4">
+          <h3 class="h6 fw-bold mb-1"><i class="bi bi-pie-chart-fill text-success me-2"></i>Carteira importada (.261)</h3>
+          <p class="text-muted small">3.302 títulos importados · 35 excluídos · 3.267 em carteira</p>
+          <div class="chart-wrap"><canvas id="chartCarteira"></canvas></div>
+          <p class="small text-muted mb-0 mt-2">100% das intimações em carteira são <strong>GC</strong> (CDA do Município de Porto Alegre), todas <strong>pendentes</strong>.</p>
+        </div></div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card card-hover h-100"><div class="card-body p-4">
+          <h3 class="h6 fw-bold mb-1"><i class="bi bi-people-fill me-2" style="color:#123a6b"></i>Quem usa o sistema</h3>
+          <p class="text-muted small">6 usuários aprovados, por papel</p>
+          <div class="chart-wrap"><canvas id="chartUsuarios"></canvas></div>
+          <p class="small text-muted mb-0 mt-2">Duas contas de TI: <strong>TI teste</strong> e <strong>TI - Testes</strong>. Nenhum usuário aprovado precisa confirmar e-mail.</p>
+        </div></div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card card-hover h-100"><div class="card-body p-4">
+          <h3 class="h6 fw-bold mb-1"><i class="bi bi-bar-chart-fill me-2" style="color:#0e9594"></i>O fluxo até agora</h3>
+          <p class="text-muted small">Do arquivo ao campo — contagens reais</p>
+          <div class="chart-wrap"><canvas id="chartFluxo"></canvas></div>
+          <p class="small text-muted mb-0 mt-2">1 diligência finalizada em teste, com 2 checkpoints de GPS e 4 eventos registrados.</p>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+      <div class="col-6 col-lg-3"><div class="card card-hover text-center p-3"><div class="display-6 fw-bolder" style="color:#123a6b;">15</div><div class="small text-muted fw-semibold">lotes de importação</div></div></div>
+      <div class="col-6 col-lg-3"><div class="card card-hover text-center p-3"><div class="display-6 fw-bolder" style="color:#0e9594;">3</div><div class="small text-muted fw-semibold">apresentantes no catálogo</div></div></div>
+      <div class="col-6 col-lg-3"><div class="card card-hover text-center p-3"><div class="display-6 fw-bolder" style="color:#12a150;">11</div><div class="small text-muted fw-semibold">códigos de ocorrência</div></div></div>
+      <div class="col-6 col-lg-3"><div class="card card-hover text-center p-3"><div class="display-6 fw-bolder" style="color:#e8a100;">v2</div><div class="small text-muted fw-semibold">regra ativa: g-gc-p-v2</div></div></div>
+    </div>
+  </section>
+
+  <!-- FLUXO / COMO USAR -->
+  <section id="fluxo" class="reveal mb-5">
+    <h2 class="section-title h3">Como o sistema já pode ser usado</h2>
+    <p class="section-sub">O fluxo completo, do login à limpeza diária. Cada etapa já foi testada ao menos uma vez em ambiente real.</p>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card"><div class="card-body p-4">
+          <div class="step-line d-flex gap-3 pb-4">
+            <div class="step-dot">1</div>
+            <div><h3 class="h6 fw-bold mb-1">Entrar com login por papel</h3><p class="text-muted small mb-0">O login identifica o papel e leva direto à tela certa: administrador → painel, TI → cadastro de intimações, intimador → diligências. Sem sessão, a página redireciona para o login. Há botão <strong>Sair</strong> em todas as telas.</p></div>
+          </div>
+          <div class="step-line d-flex gap-3 pb-4">
+            <div class="step-dot">2</div>
+            <div><h3 class="h6 fw-bold mb-1">TI cadastra ou importa intimações</h3><p class="text-muted small mb-0">Cadastro manual ou importação em lote (.261, CSV, JSON, PDF). O sistema calcula a categoria <strong>G / GC / P</strong> sozinho, e o TI pode corrigir manualmente com motivo registrado. Importação do .261 já feita: 3.302 títulos, zero rejeitados.</p></div>
+          </div>
+          <div class="step-line d-flex gap-3 pb-4">
+            <div class="step-dot">3</div>
+            <div><h3 class="h6 fw-bold mb-1">Administrador aprova e atribui</h3><p class="text-muted small mb-0">Aprova solicitações de cadastro com escolha de papel, atribui intimações aos intimadores e acompanha tudo no painel — inclusive checkpoints e eventos de cada diligência, com mapa e linha do tempo.</p></div>
+          </div>
+          <div class="step-line d-flex gap-3 pb-4">
+            <div class="step-dot">4</div>
+            <div><h3 class="h6 fw-bold mb-1">Intimador faz a diligência com GPS</h3><p class="text-muted small mb-0">Inicia a diligência (o GPS é capturado), registra checkpoints no trajeto, pausa ou registra ocorrência com motivo, e retoma sozinho quando for só um contratempo no caminho.</p></div>
+          </div>
+          <div class="step-line d-flex gap-3 pb-4">
+            <div class="step-dot">5</div>
+            <div><h3 class="h6 fw-bold mb-1">Finalização por código de ocorrência</h3><p class="text-muted small mb-0">Só o código <strong>221 · Assinado</strong> encerra a intimação. Os outros 10 códigos devolvem a intimação para <strong>pendente</strong>, permitindo nova tentativa. Nada fica travado sem motivo.</p></div>
+          </div>
+          <div class="step-line d-flex gap-3">
+            <div class="step-dot">6</div>
+            <div><h3 class="h6 fw-bold mb-1">Relatórios e limpeza diária</h3><p class="text-muted small mb-0">Exportação em JSON/CSV com monitoramento incluído. Ao fim do dia, a <strong>exclusão em massa</strong> baixa o relatório completo primeiro e só então apaga — TI e administrador, com motivo obrigatório.</p></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card h-100" style="background:linear-gradient(160deg,#0e9594,#0b6e6d);color:#fff;border:0;">
+          <div class="card-body p-4">
+            <h3 class="h5 fw-bold mb-3"><i class="bi bi-map me-2"></i>Monitoramento em tempo real</h3>
+            <p class="small mb-3" style="color:#d9f2f2;">O painel do administrador mostra, por intimador: diligências, checkpoints com link para o mapa, e a linha do tempo de eventos (início, pausa, retomada, interrupção, conclusão).</p>
+            <ul class="list-unstyled small mb-4">
+              <li class="py-1"><i class="bi bi-geo-alt-fill me-2"></i>2 checkpoints de GPS registrados em teste</li>
+              <li class="py-1"><i class="bi bi-clock-history me-2"></i>4 eventos de diligência registrados</li>
+              <li class="py-1"><i class="bi bi-filetype-json me-2"></i>Exportação JSON com campo <code class="text-white">monitoramento</code></li>
+              <li class="py-1"><i class="bi bi-filetype-csv me-2"></i>Exportação CSV com colunas de diligência</li>
+            </ul>
+            <div class="p-3 rounded-3" style="background:rgba(255,255,255,.12);">
+              <div class="fw-bold mb-1"><i class="bi bi-info-circle me-2"></i>Regra de ouro da limpeza</div>
+              <p class="small mb-0">Nada é apagado sem o relatório baixado antes. A exportação é o comprovante — e o banco fica limpo todo dia, como o plano manda.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTES -->
+  <section id="testes" class="reveal mb-5">
+    <h2 class="section-title h3">O que deu certo — testado de verdade</h2>
+    <p class="section-sub">Nada aqui é promessa: cada item foi verificado no banco ou na tela, na madrugada de 08/12/2026.</p>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card card-hover h-100"><div class="card-body p-4">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="icon-tile bg-green"><i class="bi bi-database-check"></i></div>
+            <h3 class="h5 fw-bold mb-0">Banco e importação</h3>
+          </div>
+          <div class="check-item"><i class="bi bi-check-circle-fill"></i><span><strong>Migração aplicada</strong> — 17 tabelas novas, dados preservados (5 perfis, 3 cadastros, 11 códigos, 10 eventos de histórico), backup em esquema separado + arquivo.</span></div>
+          <div class="check-item"><i class="bi bi-check-circle-fill"></i><span><strong>Importação .261</strong> — 3.302 títulos, 0 duplicados, 0 rejeitados, 100% GC, valor conferido até o centavo (R$ 5.837.639,01).</span></div>
+          <div class="check-item"><i class="bi bi-check-circle-fill"></i><span><strong>Classificação v2</strong> — regra por catálogo (CDA + exceção), sem depender de códigos antigos não comprovados. Testes 6 de 6.</span></div>
+          <div class="check-item"><i class="bi bi-check-circle-fill"></i><span><strong>Cartório único</strong> — só aceita “2º Tabelionato de Protestos de Porto Alegre”. Códigos cartorio_1/2 eliminados do banco e das páginas.</span></div>
+        </div></div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card card-hover h-100"><div class="card-body p-4">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="icon-tile bg-teal"><i class="bi bi-phone"></i></div>
+            <h3 class="h5 fw-bold mb-0">Páginas e campo</h3>
+          </div>
+          <div class="check-item"><i class="bi bi-check-circle-fill"></i><span><strong>GPS do intimador</strong> — confirmado funcionando após ajuste da mensagem de permissão (08/12, 04:43).</span></div>
+          <div class="check-item"><i class="bi bi-check-circle-fill"></i><span><strong>Monitoramento do admin</strong> — checkpoints, eventos e exportação JSON com <em>monitoramento</em> conferidos em arquivo real (05:03).</span></div>
+          <div class="check-item"><i class="bi bi-check-circle-fill"></i><span><strong>Login e acesso</strong> — redirecionamento sem sessão, botão Sair no TI, e-mail de usuário aprovado confirmado; “Confirm email” desligado no painel.</span></div>
+          <div class="check-item"><i class="bi bi-check-circle-fill"></i><span><strong>Exclusão em massa</strong> — função provada no servidor e testada no celular: <strong>10 de 10</strong> apagadas (08/12, 06:08), com tentativa, repetição e plano B automático.</span></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÁGINAS -->
+  <section id="paginas" class="reveal mb-5">
+    <h2 class="section-title h3">Páginas do sistema</h2>
+    <p class="section-sub">As 5 páginas ajustadas ao novo banco. Conferência de deploy feita em 08/12/2026 às 06:12, comparando o site no ar com o pacote final.</p>
+    <div class="card"><div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-status table-hover align-middle mb-0">
+          <thead class="table-light"><tr><th>Página</th><th>O que faz</th><th class="text-center">No ar</th></tr></thead>
+          <tbody>
+            <tr><td class="fw-semibold">index.html <span class="text-muted small">· login</span></td><td>Login por papel, cadastro com consentimento de e-mail</td><td class="text-center"><span class="badge bg-warning text-dark pill"><i class="bi bi-exclamation-triangle me-1"></i>DESATUALIZADA</span><div class="small text-muted mt-1">Falta subir a versão nova (32.704 bytes)</div></td></tr>
+            <tr><td class="fw-semibold">cadastro.html <span class="text-muted small">· acesso</span></td><td>Solicitação de acesso → solicitações pendentes do admin</td><td class="text-center"><span class="badge bg-success pill"><i class="bi bi-check-lg me-1"></i>ATUALIZADA</span></td></tr>
+            <tr><td class="fw-semibold">cadastro-intimacoes.html <span class="text-muted small">· TI</span></td><td>Cadastro/importação, correção de categoria, exclusão em massa</td><td class="text-center"><span class="badge bg-success pill"><i class="bi bi-check-lg me-1"></i>ATUALIZADA</span></td></tr>
+            <tr><td class="fw-semibold">atonexo-dashboard-admin.html <span class="text-muted small">· admin</span></td><td>Atribuição, monitoramento, aprovações, exclusão em massa</td><td class="text-center"><span class="badge bg-success pill"><i class="bi bi-check-lg me-1"></i>ATUALIZADA</span></td></tr>
+            <tr><td class="fw-semibold">intimador.html <span class="text-muted small">· campo</span></td><td>Diligência com GPS, checkpoints, pausa e ocorrência</td><td class="text-center"><span class="badge bg-success pill"><i class="bi bi-check-lg me-1"></i>ATUALIZADA</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div></div>
+    <p class="small text-muted mt-2 mb-0"><i class="bi bi-trash me-1"></i><strong>adm.html</strong> (vazia) foi excluída por decisão D8. A página antiga do intimador ficou só como referência (D2) e não vai ao ar.</p>
+  </section>
+
+  <!-- DECISÕES -->
+  <section id="decisoes" class="reveal mb-5">
+    <h2 class="section-title h3">Decisões tomadas — D1 a D14</h2>
+    <p class="section-sub">Todas respondidas por você. Toque para abrir cada uma. A D14 foi respondida no chat; no espaço de dúvidas ela ainda aparece sem resposta.</p>
+    <div class="accordion" id="accDecisoes">
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d1"><span class="badge bg-navy me-2">D1</span>Classificação automática, com correção manual</button></h3><div id="d1" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">O sistema calcula G/GC/P sozinho, mas o TI pode editar qualquer campo, excluir ou refazer do zero. “Isso impede dor de cabeça futura!”</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d2"><span class="badge bg-navy me-2">D2</span>Página antiga do intimador vira referência</button></h3><div id="d2" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">A estrutura de fluxo da página antiga foi aproveitada na nova página do intimador, mantendo o que era útil. Cópia de segurança guardada.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d3"><span class="badge bg-navy me-2">D3</span>Só o TI cadastra e edita intimações</button></h3><div id="d3" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">Cadastro e edição de intimações são exclusivos do TI. Administrador e intimador não cadastram.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d4"><span class="badge bg-navy me-2">D4</span>Sem transferência entre cartórios</button></h3><div id="d4" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">Botão de transferência removido. O sistema tem um único cartório: 2º Tabelionato de Protestos de Porto Alegre.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d5"><span class="badge bg-navy me-2">D5</span>Lista de solicitações pendentes no painel</button></h3><div id="d5" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">O administrador vê as solicitações de acesso pendentes e aprova (escolhendo o papel) ou rejeita com motivo.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d5b"><span class="badge bg-navy me-2">D5b</span>Regra antiga mantida, com transferência de emergência</button></h3><div id="d5b" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">O intimador não recebe intimações de outro administrador — mas, em emergência, um administrador pode assumir o vínculo do outro (D11).</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d6"><span class="badge bg-navy me-2">D6</span>Exclusão pede motivo — e é exclusão de verdade</button></h3><div id="d6" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">Excluir pede o motivo. Como os dados viram relatórios auditados em bancos externos, a exclusão é real — em dois passos (D10): marca, depois apaga de vez após a exportação.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d6b"><span class="badge bg-navy me-2">D6b</span>TI e administrador podem excluir</button></h3><div id="d6b" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">Tanto o TI quanto o administrador excluem intimações — inclusive em massa, sempre com relatório baixado antes.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d7"><span class="badge bg-navy me-2">D7</span>Ocorrências no trajeto viram pausa</button></h3><div id="d7" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">Refinada pela D12: contratempo no caminho (via interditada, acidente, engarrafamento, desvio) é registrado como <strong>pausa</strong> com motivo — e o intimador retoma sozinho.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d8"><span class="badge bg-navy me-2">D8</span>Excluir o adm.html vazio</button></h3><div id="d8" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">O arquivo vazio foi removido do pacote. Não faz falta: o painel do administrador é o atonexo-dashboard-admin.html.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d9"><span class="badge bg-navy me-2">D9</span>Correção manual de categoria</button></h3><div id="d9" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">Campo “corrigir categoria” na tela da intimação, com motivo — registrando quem corrigiu, quando e por quê. A classificação calculada fica no histórico.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d10"><span class="badge bg-navy me-2">D10</span>Exclusão real em dois passos</button></h3><div id="d10" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">Primeiro marca como excluída (com motivo, quem e quando); depois de exportada para o banco externo, apaga de verdade do Supabase. Detalhes da purga (quem, formato, prazo) ainda a decidir.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d11"><span class="badge bg-navy me-2">D11</span>Assumir vínculo em emergência</button></h3><div id="d11" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">O administrador que vai assumir transfere o vínculo para si na tela, com motivo — registrando quem, quando e por quê.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d12"><span class="badge bg-navy me-2">D12</span>Pausa no trajeto × interrupção de verdade</button></h3><div id="d12" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">Ocorrência no trajeto = pausa (intimador retoma sozinho). Interrupção de verdade fica só para casos que precisam do administrador — aí a diligência espera por ele.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d13"><span class="badge bg-navy me-2">D13</span>Importar o .261 como GC</button></h3><div id="d13" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">Títulos do .261 entram como GC, com apresentante Município de Porto Alegre marcado “a confirmar”. “Na dúvida, use o que mais se aproxima, isso pode ser editado pelo TI depois, o importante é o fluxo não travar!”</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#d14"><span class="badge bg-navy me-2">D14</span>Só o Assinado encerra; o resto volta a pendente</button></h3><div id="d14" class="accordion-collapse collapse" data-bs-parent="#accDecisoes"><div class="accordion-body small">Código 221 · Assinado encerra a intimação. Os outros 10 códigos devolvem para pendente e permitem nova tentativa. Respondida no chat em 08/12 às 04:33 — “Acho que tá óbvio né?”</div></div></div>
+    </div>
+  </section>
+
+  <!-- PENDÊNCIAS -->
+  <section id="pendencias" class="reveal mb-5">
+    <h2 class="section-title h3">Pendências e próximos passos</h2>
+    <p class="section-sub">O que ainda precisa de decisão ou de trabalho. Use os filtros para ver por prioridade.</p>
+    <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filtrar pendências">
+      <button class="btn btn-sm btn-outline-dark rounded-pill px-3 filter-chip active" data-filter="all">Todas</button>
+      <button class="btn btn-sm btn-outline-danger rounded-pill px-3 filter-chip" data-filter="alta"><i class="bi bi-flag-fill me-1"></i>Alta</button>
+      <button class="btn btn-sm btn-outline-warning rounded-pill px-3 filter-chip" data-filter="media"><i class="bi bi-flag me-1"></i>Média</button>
+      <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-chip" data-filter="baixa"><i class="bi bi-flag me-1"></i>Baixa</button>
+    </div>
+    <div class="row g-3" id="pendGrid">
+      <div class="col-md-6 pend-card" data-prio="alta"><div class="card card-hover h-100 border-danger"><div class="card-body p-4"><span class="badge bg-danger pill mb-2">ALTA</span><h3 class="h6 fw-bold">Cadastrar os 23 apresentantes dos boletos</h3><p class="small text-muted mb-0">Os nomes existem no PDF de boletos, mas ainda não estão no catálogo. Sem eles, boletos importados caem em “não classificado” em vez de G.</p></div></div></div>
+      <div class="col-md-6 pend-card" data-prio="alta"><div class="card card-hover h-100 border-danger"><div class="card-body p-4"><span class="badge bg-danger pill mb-2">ALTA</span><h3 class="h6 fw-bold">Confirmar o documento do Município</h3><p class="small text-muted mb-0">O apresentante Município de Porto Alegre está marcado “a confirmar” e sem documento. A confirmação deixa a classificação GC sem ressalvas.</p></div></div></div>
+      <div class="col-md-6 pend-card" data-prio="media"><div class="card card-hover h-100 border-warning"><div class="card-body p-4"><span class="badge bg-warning text-dark pill mb-2">MÉDIA</span><h3 class="h6 fw-bold">Mapear as espécies 9 e 61</h3><p class="small text-muted mb-0">As duas são CDA na regra antiga, mas o que distingue uma da outra ainda não foi comprovado. Só mapear com evidência — nada de inventar.</p></div></div></div>
+      <div class="col-md-6 pend-card" data-prio="media"><div class="card card-hover h-100 border-warning"><div class="card-body p-4"><span class="badge bg-warning text-dark pill mb-2">MÉDIA</span><h3 class="h6 fw-bold">Decidir onde guardar os co-devedores</h3><p class="small text-muted mb-0">1.666 fichas de co-devedores do .261 ficaram de fora da importação porque o modelo não tem lugar para elas. Precisa de uma decisão de modelo.</p></div></div></div>
+      <div class="col-md-6 pend-card" data-prio="media"><div class="card card-hover h-100 border-warning"><div class="card-body p-4"><span class="badge bg-warning text-dark pill mb-2">MÉDIA</span><h3 class="h6 fw-bold">Testar o piloto dos boletos (≈ G)</h3><p class="small text-muted mb-0">A expectativa é que os boletos saiam quase todos G (DMI/CBI/DSI). Importar uma amostra e conferir valida o mapeamento de espécies.</p></div></div></div>
+      <div class="col-md-6 pend-card" data-prio="media"><div class="card card-hover h-100 border-warning"><div class="card-body p-4"><span class="badge bg-warning text-dark pill mb-2">MÉDIA</span><h3 class="h6 fw-bold">Definir os detalhes da purga (D10)</h3><p class="small text-muted mb-0">Quem purga (só TI ou TI + admin), formato da exportação e prazo mínimo antes de apagar de vez. O rascunho SQL existe, mas não foi aplicado.</p></div></div></div>
+      <div class="col-md-6 pend-card" data-prio="baixa"><div class="card card-hover h-100"><div class="card-body p-4"><span class="badge bg-secondary pill mb-2">BAIXA</span><h3 class="h6 fw-bold">Subir o index.html novo</h3><p class="small text-muted mb-0">Só falta trocar um arquivo no GitHub: a versão no ar ainda não registra o consentimento de e-mail no cadastro.</p></div></div></div>
+      <div class="col-md-6 pend-card" data-prio="baixa"><div class="card card-hover h-100"><div class="card-body p-4"><span class="badge bg-secondary pill mb-2">BAIXA</span><h3 class="h6 fw-bold">Reforços de regra no banco (D5b / D11)</h3><p class="small text-muted mb-0">Hoje a página avisa, mas o banco não impede: um intimador receber intimação de outro administrador, nem a atribuição de intimação marcada para exclusão. Reforço futuro, com sua aprovação.</p></div></div></div>
+    </div>
+  </section>
+
+  <!-- LINHA DO TEMPO -->
+  <section id="timeline" class="reveal mb-5">
+    <h2 class="section-title h3">A madrugada que construiu o sistema</h2>
+    <p class="section-sub">08 de dezembro de 2026 — do backup à exclusão em massa funcionando.</p>
+    <div class="card"><div class="card-body p-4">
+      <div class="timeline-item"><span class="timeline-dot"></span><div class="fw-bold">00:05 · Backup completo antes de tudo</div><p class="small text-muted mb-0">Cópia integral do banco antigo salva em arquivo e em esquema separado no próprio banco.</p></div>
+      <div class="timeline-item"><span class="timeline-dot"></span><div class="fw-bold">00:33 · Migração aplicada</div><p class="small text-muted mb-0">6 tabelas antigas deram lugar a 17 novas, com G/GC/P e regra g-gc-p-v1. Dados preservados e verificados.</p></div>
+      <div class="timeline-item"><span class="timeline-dot"></span><div class="fw-bold">02:55 · Páginas recebidas e analisadas</div><p class="small text-muted mb-0">8 arquivos do GitHub: 17 incompatibilidades encontradas, nenhuma edição arriscada.</p></div>
+      <div class="timeline-item"><span class="timeline-dot"></span><div class="fw-bold">03:15 · Decisões D1–D10 respondidas</div><p class="small text-muted mb-0">10 de 10 decisões no espaço de dúvidas, incluindo exclusão real e correção manual de categoria.</p></div>
+      <div class="timeline-item"><span class="timeline-dot"></span><div class="fw-bold">03:35 · Páginas ajustadas</div><p class="small text-muted mb-0">5 páginas reescritas para o novo banco, 17 de 17 incompatibilidades resolvidas.</p></div>
+      <div class="timeline-item hot"><span class="timeline-dot"></span><div class="fw-bold">04:16 · Importação do .261 concluída</div><p class="small text-muted mb-0">3.302 títulos, todos GC, R$ 5.837.639,01. Regra v2 criada para classificar pelo catálogo novo.</p></div>
+      <div class="timeline-item"><span class="timeline-dot"></span><div class="fw-bold">04:33 · D14: só o Assinado encerra</div><p class="small text-muted mb-0">Efeitos dos 11 códigos de ocorrência aplicados no banco. Finalização de diligência desbloqueada.</p></div>
+      <div class="timeline-item"><span class="timeline-dot"></span><div class="fw-bold">04:43 · GPS confirmado funcionando</div><p class="small text-muted mb-0">Mensagem de permissão ajustada e localização liberada no navegador.</p></div>
+      <div class="timeline-item"><span class="timeline-dot"></span><div class="fw-bold">04:54 · Monitoramento no painel do admin</div><p class="small text-muted mb-0">Checkpoints, eventos e exportação com monitoramento integrados ao relatório individual.</p></div>
+      <div class="timeline-item"><span class="timeline-dot"></span><div class="fw-bold">05:36 · Exclusão em massa entregue</div><p class="small text-muted mb-0">TI e administrador, sempre com relatório exportado antes. Função no banco + botão nas duas páginas.</p></div>
+      <div class="timeline-item hot"><span class="timeline-dot"></span><div class="fw-bold">06:08 · Teste final: 10 de 10 apagadas</div><p class="small text-muted mb-0">Após o ajuste com repetição e plano B automático, a exclusão em massa funcionou no celular. Sistema pronto para o uso diário.</p></div>
+    </div></div>
+  </section>
+
+  <!-- NOTA FINAL -->
+  <section class="reveal mb-4">
+    <div class="alert alert-info d-flex gap-3 align-items-start mb-0" role="alert">
+      <i class="bi bi-info-circle-fill fs-4"></i>
+      <div><strong>Como ler este relatório.</strong> Todos os números de banco foram consultados ao vivo no Supabase em 08/12/2026 às 06:13. Valores e contagens mudam com o uso diário (importações, atribuições, exclusões) — este relatório é um retrato daquele momento. Os testes citados foram feitos com dados anonimizados do arquivo .261 e com registros de teste, depois removidos.</div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot py-4">
+  <div class="container d-flex flex-column flex-md-row justify-content-between gap-2 small">
+    <div><strong>AtoNexo</strong> · Relatório de Situação do Sistema — 2º Tabelionato de Protestos de Porto Alegre</div>
+    <div>Gerado em 08/12/2026 · Fonte: Supabase (projeto dlxqahkjhuocsssosqyj) + páginas publicadas em tabpoa.github.io</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  /* ---------- Contadores animados ---------- */
+  function animateCounter(el){
+    var target = parseFloat(el.getAttribute("data-target"));
+    var decimals = parseInt(el.getAttribute("data-decimals") || "0", 10);
+    var suffix = el.getAttribute("data-suffix") || "";
+    var dur = 1400, start = null;
+    function fmt(v){
+      if(decimals > 0){ return v.toFixed(decimals).replace(".", ",") + suffix; }
+      return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    function tick(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(target * eased);
+      if(p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  var countersDone = false;
+  function runCounters(){
+    if(countersDone) return; countersDone = true;
+    document.querySelectorAll(".counter").forEach(animateCounter);
+  }
+
+  /* ---------- Revelar ao rolar ---------- */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+
+  /* ---------- Gráficos ---------- */
+  var tooltipBase = {
+    backgroundColor: "#0b2545", titleFont: { family: "Inter", weight: "700" },
+    bodyFont: { family: "Inter" }, padding: 12, cornerRadius: 10,
+    callbacks: { label: function(c){ return " " + c.label + ": " + c.parsed.toLocaleString("pt-BR"); } }
+  };
+  var legendBase = { position: "bottom", labels: { usePointStyle: true, pointStyle: "circle", font: { family: "Inter", size: 12 }, padding: 14 } };
+
+  var c1 = document.getElementById("chartCarteira");
+  if(c1 && window.Chart){
+    new Chart(c1, { type: "doughnut",
+      data: { labels: ["Em carteira (GC)", "Excluídas"],
+        datasets: [{ data: [3267, 35], backgroundColor: ["#0e9594", "#e8a100"], borderColor: "#fff", borderWidth: 3, hoverOffset: 8 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: "62%",
+        plugins: { legend: legendBase, tooltip: tooltipBase } }
+    });
+  }
+  var c2 = document.getElementById("chartUsuarios");
+  if(c2 && window.Chart){
+    new Chart(c2, { type: "bar",
+      data: { labels: ["Administrador", "TI", "Intimador"],
+        datasets: [{ data: [3, 2, 1], backgroundColor: ["#0b2545", "#0e9594", "#f2a900"], borderRadius: 10, barThickness: 42 }] },
+      options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: tooltipBase },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: "Inter" } }, grid: { color: "#eef2f7" } },
+                  x: { ticks: { font: { family: "Inter", weight: "600" } }, grid: { display: false } } } }
+    });
+  }
+  var c3 = document.getElementById("chartFluxo");
+  if(c3 && window.Chart){
+    new Chart(c3, { type: "bar",
+      data: { labels: ["Importadas", "Em carteira", "Diligências", "Checkpoints"],
+        datasets: [{ data: [3302, 3267, 1, 2], backgroundColor: ["#123a6b", "#0e9594", "#f2a900", "#12a150"], borderRadius: 10, barThickness: 42 }] },
+      options: { responsive: true, maintainAspectRatio: false, indexAxis: "y",
+        plugins: { legend: { display: false }, tooltip: tooltipBase },
+        scales: { x: { beginAtZero: true, ticks: { font: { family: "Inter" } }, grid: { color: "#eef2f7" } },
+                  y: { ticks: { font: { family: "Inter", weight: "600" } }, grid: { display: false } } } }
+    });
+  }
+
+  /* ---------- Filtro de pendências ---------- */
+  document.querySelectorAll(".filter-chip").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".filter-chip").forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      var f = btn.getAttribute("data-filter");
+      document.querySelectorAll("#pendGrid .pend-card").forEach(function(card){
+        var show = (f === "all" || card.getAttribute("data-prio") === f);
+        card.classList.toggle("hidden-item", !show);
+      });
+    });
+  });
+
+  /* ---------- Rodar contadores quando o hero aparecer ---------- */
+  runCounters();
+  document.querySelectorAll(".nav-link").forEach(function(a){
+    a.addEventListener("click", function(){
+      var nav = document.getElementById("navRel");
+      if(nav && nav.classList.contains("show")){ bootstrap.Collapse.getInstance(nav).hide(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
