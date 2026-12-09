@@ -1,0 +1,4657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>AtoNexo | Sistema Institucional</title>
+
+    <meta name="description"
+          content="Sistema AtoNexo do 2º Tabelionato de Protestos de Porto Alegre.">
+
+    <!-- =====================================================
+         BIBLIOTECAS EXTERNAS
+         Bootstrap 5.3.8
+         ===================================================== -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Ícones Bootstrap -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+ 
+    <style>
+        /* =====================================================
+           1. VARIÁVEIS VISUAIS
+           ===================================================== */
+        :root {
+            --verde-principal: #123C32;
+            --verde-escuro: #0B2B24;
+            --verde-destaque: #1C5948;
+            --verde-claro: #E8F1EC;
+            --fundo-pagina: #F3F6F4;
+            --texto-principal: #25352F;
+            --texto-secundario: #6B7972;
+            --borda: #DDE5E0;
+            --branco: #FFFFFF;
+        }
+
+        /* =====================================================
+           2. ESTILOS GERAIS
+           ===================================================== */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Inter', sans-serif;
+            background: var(--fundo-pagina);
+            color: var(--texto-principal);
+        }
+
+        /* =====================================================
+           3. CABEÇALHO INSTITUCIONAL
+           ===================================================== */
+        .cabecalho {
+            background: var(--verde-principal);
+            color: var(--branco);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cabecalho::after {
+            content: "";
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            right: -100px;
+            top: -190px;
+            border: 1px solid rgba(255, 255, 255, .09);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .cabecalho-conteudo {
+            position: relative;
+            z-index: 1;
+            padding-top: 28px;
+            padding-bottom: 28px;
+        }
+
+        .marca-institucional {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* LOGO ATONEXO */
+        .logo-institucional {
+            width: 76px;
+            height: 76px;
+            flex-shrink: 0;
+            display: block;
+            object-fit: contain;
+            background: #FFFFFF;
+            border-radius: 10px;
+            padding: 3px;
+        }
+
+        .nome-cartorio {
+            font-size: clamp(1.05rem, 2.5vw, 1.45rem);
+            font-weight: 700;
+            letter-spacing: -.045em;
+            line-height: 1.35;
+            margin: 0 0 5px;
+        }
+
+        .endereco-cartorio {
+            font-size: .83rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, .77);
+            margin: 0;
+        }
+
+        .identificacao-sistema {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 13px;
+            border: 1px solid rgba(255, 255, 255, .17);
+            background: rgba(255, 255, 255, .07);
+            border-radius: 10px;
+            color: #E0EEE6;
+            font-size: .8rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .indicador-online {
+            width: 7px;
+            height: 7px;
+            background: #8BD4A6;
+            border-radius: 50%;
+        }
+
+        /* =====================================================
+           4. ÁREA PRINCIPAL
+           Espaço reservado para os próximos componentes.
+           ===================================================== */
+        main {
+            flex: 1;
+            min-width: 0;
+            padding: 54px 0;
+        }
+
+        /* =====================================================
+           5. RODAPÉ
+           ===================================================== */
+        .rodape {
+            padding: 20px 0;
+            border-top: 1px solid var(--borda);
+            background: #FFFFFF;
+        }
+
+        .rodape-texto {
+            font-size: .78rem;
+            color: var(--texto-secundario);
+            margin: 0;
+        }
+
+        .marca-atonexo {
+            color: var(--verde-principal);
+            font-weight: 800;
+            letter-spacing: -.035em;
+        }
+
+        /* =====================================================
+           6. RESPONSIVIDADE
+           ===================================================== */
+        @media (max-width: 767.98px) {
+            .cabecalho-conteudo {
+                padding-top: 22px;
+                padding-bottom: 22px;
+            }
+
+            .marca-institucional {
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .logo-institucional {
+                width: 64px;
+                height: 64px;
+            }
+
+            .identificacao-sistema {
+                margin-top: 18px;
+            }
+
+            main {
+                padding: 32px 12px;
+            }
+
+            .rodape .text-md-end {
+                text-align: left !important;
+                margin-top: 7px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: .01ms !important;
+            }
+        }
+
+/* =====================================================
+   ATONEXO — PAINEL DE INTIMAÇÕES (SIMULAÇÃO)
+   ===================================================== */
+
+.painel-intimacoes {
+    --painel-raio: 14px;
+}
+
+.painel-intimacoes .painel-card {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--painel-raio);
+    box-shadow: 0 3px 12px rgba(18, 60, 50, .035);
+}
+
+.painel-intimacoes .painel-titulo {
+    color: var(--verde-principal);
+    font-weight: 700;
+    letter-spacing: -.035em;
+}
+
+.painel-intimacoes .painel-subtitulo {
+    color: var(--texto-secundario);
+    font-size: .9rem;
+}
+
+.painel-intimacoes .indicador-card {
+    border-left: 4px solid var(--verde-destaque);
+}
+
+.painel-intimacoes .indicador-numero {
+    color: var(--verde-principal);
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.painel-intimacoes .form-label {
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--texto-principal);
+}
+
+.painel-intimacoes .form-control,
+.painel-intimacoes .form-select {
+    border-color: var(--borda);
+    border-radius: 8px;
+    min-height: 43px;
+}
+
+.painel-intimacoes .form-control:focus,
+.painel-intimacoes .form-select:focus {
+    border-color: var(--verde-destaque);
+    box-shadow: 0 0 0 .2rem rgba(28, 89, 72, .12);
+}
+
+.painel-intimacoes .btn-atonexo {
+    background: var(--verde-principal);
+    color: #fff;
+    border-color: var(--verde-principal);
+}
+
+.painel-intimacoes .btn-atonexo:hover {
+    background: var(--verde-escuro);
+    color: #fff;
+}
+
+.painel-intimacoes .badge-g {
+    background: #fde2e2;
+    color: #8c1d1d;
+}
+
+.painel-intimacoes .badge-gc {
+    background: #fff0d4;
+    color: #805300;
+}
+
+.painel-intimacoes .badge-p {
+    background: var(--verde-claro);
+    color: var(--verde-principal);
+}
+
+.painel-intimacoes .badge-nao-classificado {
+    background: #e8e8e8;
+    color: #555;
+}
+
+.painel-intimacoes .badge-cartorio {
+    background: #edf0ff;
+    color: #34458b;
+}
+
+.painel-intimacoes .tabela-registros th {
+    white-space: nowrap;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .035em;
+    color: var(--texto-secundario);
+    background: #f7f9f8;
+}
+
+.painel-intimacoes .tabela-registros td {
+    vertical-align: middle;
+    font-size: .87rem;
+}
+
+.painel-intimacoes .area-importacao {
+    border: 2px dashed var(--borda);
+    border-radius: 12px;
+    background: #fafcfb;
+    padding: 24px;
+}
+
+.painel-intimacoes .area-importacao:focus-within {
+    border-color: var(--verde-destaque);
+}
+
+.painel-intimacoes .separador-secao {
+    border-top: 1px solid var(--borda);
+    margin: 1.5rem 0;
+}
+
+.painel-intimacoes .texto-pequeno {
+    color: var(--texto-secundario);
+    font-size: .8rem;
+}
+
+.painel-intimacoes .acoes-registro {
+    display: flex;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+    .painel-intimacoes .area-importacao {
+        padding: 16px;
+    }
+
+    .painel-intimacoes .indicador-numero {
+        font-size: 1.5rem;
+    }
+}
+
+      /* =========================================================
+   ATONEXO — ESTILOS COMPLEMENTARES DO CADASTRO DE INTIMAÇÕES
+   ========================================================= */
+
+#conteudo-principal {
+    color: var(--texto-principal, #25352F);
+}
+
+#conteudo-principal .card {
+    border-radius: 0.85rem;
+}
+
+#conteudo-principal .card-header {
+    border-radius: 0.85rem 0.85rem 0 0;
+}
+
+#conteudo-principal .form-label {
+    font-weight: 600;
+    font-size: 0.925rem;
+}
+
+#conteudo-principal .form-control,
+#conteudo-principal .form-select {
+    border-color: var(--borda, #DDE5E0);
+    min-height: 43px;
+}
+
+#conteudo-principal textarea.form-control {
+    min-height: 90px;
+}
+
+#conteudo-principal .form-control:focus,
+#conteudo-principal .form-select:focus {
+    border-color: var(--verde-destaque, #1C5948);
+    box-shadow: 0 0 0 0.2rem rgba(28, 89, 72, 0.14);
+}
+
+#conteudo-principal .btn-success {
+    background-color: var(--verde-principal, #123C32);
+    border-color: var(--verde-principal, #123C32);
+}
+
+#conteudo-principal .btn-success:hover {
+    background-color: var(--verde-escuro, #0B2B24);
+    border-color: var(--verde-escuro, #0B2B24);
+}
+
+#conteudo-principal .nav-tabs .nav-link {
+    color: var(--texto-secundario, #6B7972);
+    border-radius: 0.55rem 0.55rem 0 0;
+}
+
+#conteudo-principal .nav-tabs .nav-link.active {
+    color: var(--verde-principal, #123C32);
+    font-weight: 700;
+    border-bottom-color: #FFFFFF;
+}
+
+#conteudo-principal .table th {
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+#conteudo-principal .table td {
+    font-size: 0.9rem;
+}
+
+#conteudo-principal .badge {
+    font-weight: 600;
+}
+
+#conteudo-principal .identificador-intimacao {
+    font-family: monospace;
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+}
+
+#conteudo-principal .acoes-intimacao {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+}
+
+#conteudo-principal .acoes-intimacao .btn {
+    padding: 0.3rem 0.5rem;
+}
+
+#conteudo-principal .historico-evento {
+    position: relative;
+    padding: 0 0 1.25rem 1.5rem;
+    border-left: 2px solid var(--borda, #DDE5E0);
+    margin-left: 0.35rem;
+}
+
+#conteudo-principal .historico-evento:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+}
+
+#conteudo-principal .historico-evento::before {
+    content: "";
+    position: absolute;
+    left: -0.42rem;
+    top: 0.15rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--verde-destaque, #1C5948);
+    border-radius: 50%;
+}
+
+@media (max-width: 575.98px) {
+    #conteudo-principal .nav-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    #conteudo-principal .nav-tabs .nav-link {
+        white-space: nowrap;
+        font-size: 0.875rem;
+    }
+
+    #conteudo-principal .acoes-intimacao {
+        justify-content: flex-start;
+    }
+}
+
+      /* =========================================================
+   ATONEXO — AJUSTES FINAIS DO CADASTRO DE INTIMAÇÕES
+   ========================================================= */
+
+/* Ajusta o espaçamento apenas nesta página */
+main#conteudo-principal {
+    padding: 24px 0;
+}
+
+/* Evita que o conteúdo fique colado nas bordas */
+#conteudo-principal > .container-fluid {
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+/* Mantém os campos e botões dentro dos limites */
+#conteudo-principal *,
+#conteudo-principal *::before,
+#conteudo-principal *::after {
+    box-sizing: border-box;
+}
+
+/* Evita que textos longos estourem as células */
+#conteudo-principal .table td {
+    overflow-wrap: anywhere;
+}
+
+/* Abas utilizáveis em telas estreitas */
+#conteudo-principal .nav-tabs {
+    scrollbar-width: thin;
+}
+
+/* Botões com transição discreta */
+#conteudo-principal .btn {
+    transition: background-color 0.15s ease,
+                border-color 0.15s ease,
+                color 0.15s ease;
+}
+
+/* Respeita a preferência por movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+    #conteudo-principal .btn {
+        transition: none;
+    }
+}
+
+/* Ajustes para celulares */
+@media (max-width: 767.98px) {
+    main#conteudo-principal {
+        padding: 20px 0;
+    }
+
+    #conteudo-principal > .container-fluid {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================================
+         CABEÇALHO INSTITUCIONAL
+         ===================================================== -->
+    <header class="cabecalho">
+        <div class="container cabecalho-conteudo">
+            <div class="row align-items-center">
+
+                <div class="col-lg-9">
+                    <div class="marca-institucional">
+
+                        <img
+                            src="https://tabpoa.github.io/tabelionatopoa/ato-nexo.png"
+                            alt="Logotipo AtoNexo"
+                            class="logo-institucional"
+                            width="76"
+                            height="76"
+                        >
+
+                        <div>
+                            <h1 class="nome-cartorio">
+                                2º Tabelionato de Protestos de Porto Alegre
+                            </h1>
+
+                            <p class="endereco-cartorio">
+                                Rua dos Andradas, 1234 • 4º Andar<br>
+                                Centro Histórico • Porto Alegre/RS • CEP 90020-008<br>
+                                CNPJ: 04.438.173/0001-47 •
+                                <a href="tel:+555130273500"
+                                   class="text-white text-decoration-none">
+                                    (51) 3027-3500
+                                </a>
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-lg-3 text-lg-end">
+                    <div class="identificacao-sistema">
+                        <span class="indicador-online"></span>
+                        <span>Sistema AtoNexo</span>
+                    </div>
+                    <!-- Ajuste 08/12/2026: botão de sair (não existia nesta página). -->
+                    <button type="button" class="btn btn-outline-light btn-sm mt-2" id="btn-sair" title="Sair do sistema">
+                        <i class="bi bi-box-arrow-right me-1"></i> Sair
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+   <main id="conteudo-principal" role="main">
+
+    <!-- =====================================================
+         ATONEXO — CADASTRO DE INTIMAÇÕES
+         Estrutura preparada para futura integração com Supabase.
+         Os registros ainda não são persistidos no banco.
+         ===================================================== -->
+
+    <section class="container-fluid py-4">
+
+        <!-- CABEÇALHO DA PÁGINA -->
+        <div class="d-flex flex-wrap justify-content-between
+                    align-items-center gap-3 mb-4">
+
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-envelope-paper fs-3"
+                       aria-hidden="true"></i>
+
+                    <h1 class="h3 fw-bold mb-0">
+                        Cadastro de intimações
+                    </h1>
+                </div>
+
+                <p class="text-secondary mb-0">
+                    Cadastre, importe, consulte e gerencie as intimações
+                    dos cartórios atendidos pelo AtoNexo.
+                </p>
+            </div>
+
+        </div>
+
+       
+
+        <!-- INDICADORES -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between
+                                    align-items-center">
+
+                            <div>
+                                <p class="text-secondary small mb-1">
+                                    Total de registros
+                                </p>
+
+                                <div class="fs-3 fw-bold"
+                                     id="total-intimacoes">0</div>
+                            </div>
+
+                            <div class="rounded-3 p-3 bg-light">
+                                <i class="bi bi-files fs-4"
+                                   aria-hidden="true"></i>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between
+                                    align-items-center">
+
+                            <div>
+                                <p class="text-secondary small mb-1">
+                                    Grandes — Bancos (G)
+                                </p>
+
+                                <div class="fs-3 fw-bold text-danger"
+                                     id="total-g">0</div>
+                            </div>
+
+                            <div class="rounded-3 p-3 bg-danger-subtle">
+                                <i class="bi bi-exclamation-triangle
+                                          fs-4 text-danger"
+                                   aria-hidden="true"></i>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between
+                                    align-items-center">
+
+                            <div>
+                                <p class="text-secondary small mb-1">
+                                    Grandes — CDA (GC)
+                                </p>
+
+                                <div class="fs-3 fw-bold text-success"
+                                     id="total-gc">0</div>
+                            </div>
+
+                            <div class="rounded-3 p-3 bg-success-subtle">
+                                <i class="bi bi-envelope-check
+                                          fs-4 text-success"
+                                   aria-hidden="true"></i>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between
+                                    align-items-center">
+
+                            <div>
+                                <p class="text-secondary small mb-1">
+                                    Pequenos (P)
+                                </p>
+
+                                <div class="fs-3 fw-bold"
+                                     id="total-p">0</div>
+                            </div>
+
+                            <div class="rounded-3 p-3 bg-secondary-subtle">
+                                <i class="bi bi-file-text fs-4"
+                                   aria-hidden="true"></i>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between
+                                    align-items-center">
+
+                            <div>
+                                <p class="text-secondary small mb-1">
+                                    Não classificados
+                                </p>
+
+                                <div class="fs-3 fw-bold"
+                                     id="total-nao-classificados">0</div>
+                            </div>
+
+                            <div class="rounded-3 p-3 bg-warning-subtle">
+                                <i class="bi bi-question-circle fs-4"
+                                   aria-hidden="true"></i>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- NAVEGAÇÃO PRINCIPAL -->
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white border-bottom p-0">
+
+                <ul class="nav nav-tabs card-header-tabs px-3 pt-3"
+                    id="abas-intimacoes"
+                    role="tablist">
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active"
+                                id="aba-cadastro"
+                                data-bs-toggle="tab"
+                                data-bs-target="#painel-cadastro"
+                                type="button"
+                                role="tab"
+                                aria-controls="painel-cadastro"
+                                aria-selected="true">
+
+                            <i class="bi bi-plus-circle me-1"
+                               aria-hidden="true"></i>
+                            Cadastro manual
+                        </button>
+                    </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link"
+                                id="aba-importacao"
+                                data-bs-toggle="tab"
+                                data-bs-target="#painel-importacao"
+                                type="button"
+                                role="tab"
+                                aria-controls="painel-importacao"
+                                aria-selected="false">
+
+                            <i class="bi bi-file-earmark-arrow-up me-1"
+                               aria-hidden="true"></i>
+                            Importar arquivo
+                        </button>
+                    </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link"
+                                id="aba-consulta"
+                                data-bs-toggle="tab"
+                                data-bs-target="#painel-consulta"
+                                type="button"
+                                role="tab"
+                                aria-controls="painel-consulta"
+                                aria-selected="false">
+
+                            <i class="bi bi-search me-1"
+                               aria-hidden="true"></i>
+                            Consultar registros
+                        </button>
+                    </li>
+
+                </ul>
+            </div>
+
+            <div class="card-body p-3 p-lg-4">
+
+                <div class="tab-content" id="conteudo-abas-intimacoes">
+
+                    <!-- =================================================
+                         ABA 1 — CADASTRO MANUAL
+                         ================================================= -->
+
+                    <div class="tab-pane fade show active"
+                         id="painel-cadastro"
+                         role="tabpanel"
+                         aria-labelledby="aba-cadastro"
+                         tabindex="0">
+
+                        <div class="mb-4">
+                            <h2 class="h5 fw-bold">
+                                <i class="bi bi-pencil-square me-2"
+                                   aria-hidden="true"></i>
+                                Nova intimação
+                            </h2>
+
+                            <p class="text-secondary small mb-0">
+                                Preencha os dados disponíveis.
+                                Os campos identificados com * são obrigatórios.
+                            </p>
+                        </div>
+
+                        <form id="form-intimacao" novalidate>
+
+                            <!-- CLASSIFICAÇÃO -->
+                            <div class="row g-3 mb-4">
+
+                                <div class="col-12">
+                                    <h3 class="h6 fw-bold border-bottom
+                                               pb-2">
+                                        1. Classificação e responsabilidade
+                                    </h3>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label">
+                                        Categoria (calculada pelo sistema)
+                                    </label>
+
+                                    <div class="alert alert-info small mb-0">
+                                        A categoria (G, GC, P ou
+                                        não classificado) é calculada
+                                        automaticamente ao salvar, a partir
+                                        do apresentante e da espécie do
+                                        título. Se faltar dado, fica
+                                        "não classificado" e vai para revisão.
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label for="cartorio"
+                                           class="form-label">
+                                        Cartório responsável *
+                                    </label>
+
+                                    <select class="form-select"
+                                            id="cartorio"
+                                            name="cartorio"
+                                            required>
+
+                                        <option value="2º Tabelionato de Protestos de Porto Alegre" selected>
+                                            2º Tabelionato de Protestos de Porto Alegre
+                                        </option>
+
+                                    </select>
+
+                                    <div class="invalid-feedback">
+                                        Selecione o cartório responsável.
+                                    </div>
+
+                                    <div class="form-text">
+                                        Os nomes oficiais serão configurados
+                                        antes da integração definitiva.
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label for="protocolo"
+                                           class="form-label">
+                                        Número do protocolo
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="protocolo"
+                                           name="protocolo"
+                                           maxlength="100"
+                                           placeholder="Número do protocolo">
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label for="referencia"
+                                           class="form-label">
+                                        Referência externa
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="referencia"
+                                           name="referencia"
+                                           maxlength="150"
+                                           placeholder="Identificador do sistema de origem">
+                                </div>
+
+                            </div>
+
+                            <!-- DEVEDOR -->
+                            <div class="row g-3 mb-4">
+
+                                <div class="col-12">
+                                    <h3 class="h6 fw-bold border-bottom
+                                               pb-2">
+                                        2. Dados do devedor
+                                    </h3>
+                                </div>
+
+                                <div class="col-12 col-md-8">
+                                    <label for="devedor"
+                                           class="form-label">
+                                        Nome ou razão social *
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="devedor"
+                                           name="devedor"
+                                           maxlength="200"
+                                           autocomplete="off"
+                                           required
+                                           placeholder="Nome completo ou razão social">
+
+                                    <div class="invalid-feedback">
+                                        Informe o nome ou a razão social.
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <label for="cpf_cnpj"
+                                           class="form-label">
+                                        CPF ou CNPJ
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="cpf_cnpj"
+                                           name="cpf_cnpj"
+                                           maxlength="18"
+                                           autocomplete="off"
+                                           placeholder="Documento do devedor">
+                                </div>
+
+                            </div>
+
+                            <!-- ENDEREÇO -->
+                            <div class="row g-3 mb-4">
+
+                                <div class="col-12">
+                                    <h3 class="h6 fw-bold border-bottom
+                                               pb-2">
+                                        3. Endereço para intimação
+                                    </h3>
+                                </div>
+
+                                <div class="col-12 col-sm-4 col-lg-2">
+                                    <label for="cep"
+                                           class="form-label">
+                                        CEP
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="cep"
+                                           name="cep"
+                                           maxlength="9"
+                                           autocomplete="off"
+                                           placeholder="00000-000">
+                                </div>
+
+                                <div class="col-12 col-sm-8 col-lg-7">
+                                    <label for="logradouro"
+                                           class="form-label">
+                                        Logradouro
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="logradouro"
+                                           name="logradouro"
+                                           maxlength="200"
+                                           placeholder="Rua, avenida, travessa...">
+                                </div>
+
+                                <div class="col-12 col-sm-4 col-lg-3">
+                                    <label for="numero"
+                                           class="form-label">
+                                        Número
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="numero"
+                                           name="numero"
+                                           maxlength="30"
+                                           placeholder="Número">
+                                </div>
+
+                                <div class="col-12 col-md-5">
+                                    <label for="complemento"
+                                           class="form-label">
+                                        Complemento
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="complemento"
+                                           name="complemento"
+                                           maxlength="100"
+                                           placeholder="Sala, bloco, apartamento...">
+                                </div>
+
+                                <div class="col-12 col-md-7">
+                                    <label for="bairro"
+                                           class="form-label">
+                                        Bairro
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="bairro"
+                                           name="bairro"
+                                           maxlength="100">
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label for="cidade"
+                                           class="form-label">
+                                        Município
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="cidade"
+                                           name="cidade"
+                                           maxlength="100">
+                                </div>
+
+                                <div class="col-12 col-md-2">
+                                    <label for="uf"
+                                           class="form-label">
+                                        UF
+                                    </label>
+
+                                    <select class="form-select"
+                                            id="uf"
+                                            name="uf">
+
+                                        <option value="">UF</option>
+                                        <option>AC</option>
+                                        <option>AL</option>
+                                        <option>AP</option>
+                                        <option>AM</option>
+                                        <option>BA</option>
+                                        <option>CE</option>
+                                        <option>DF</option>
+                                        <option>ES</option>
+                                        <option>GO</option>
+                                        <option>MA</option>
+                                        <option>MT</option>
+                                        <option>MS</option>
+                                        <option>MG</option>
+                                        <option>PA</option>
+                                        <option>PB</option>
+                                        <option>PR</option>
+                                        <option>PE</option>
+                                        <option>PI</option>
+                                        <option>RJ</option>
+                                        <option>RN</option>
+                                        <option>RS</option>
+                                        <option>RO</option>
+                                        <option>RR</option>
+                                        <option>SC</option>
+                                        <option>SP</option>
+                                        <option>SE</option>
+                                        <option>TO</option>
+
+                                    </select>
+                                </div>
+
+                            </div>
+
+                            <!-- DADOS DO TÍTULO -->
+                            <div class="row g-3 mb-4">
+
+                                <div class="col-12">
+                                    <h3 class="h6 fw-bold border-bottom
+                                               pb-2">
+                                        4. Dados do título
+                                    </h3>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label for="tipo_titulo"
+                                           class="form-label">
+                                        Tipo de título
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="tipo_titulo"
+                                           name="tipo_titulo"
+                                           maxlength="100"
+                                           placeholder="Ex.: DMI, CBI, DSI, CDA (código de 3 letras)">
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label for="apresentante"
+                                           class="form-label">
+                                        Apresentante ou credor
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="apresentante"
+                                           name="apresentante"
+                                           maxlength="200"
+                                           placeholder="Nome do apresentante ou credor">
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label for="apresentante_documento"
+                                           class="form-label">
+                                        Documento do apresentante (CPF/CNPJ)
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="apresentante_documento"
+                                           name="apresentante_documento"
+                                           maxlength="18"
+                                           placeholder="Somente números">
+
+                                    <div class="form-text">
+                                        É pelo documento que o sistema
+                                        localiza o apresentante no cadastro.
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input type="checkbox"
+                                               class="form-check-input"
+                                               id="apresentante_ausente"
+                                               name="apresentante_ausente">
+
+                                        <label class="form-check-label"
+                                               for="apresentante_ausente">
+                                            Apresentante ausente — confirmado
+                                            que este título não tem apresentante
+                                        </label>
+                                    </div>
+
+                                    <div class="form-text">
+                                        Marque somente quando for certo que
+                                        não há apresentante. Títulos sem
+                                        apresentante confirmado ficam
+                                        "não classificados" para revisão.
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <label for="valor_titulo"
+                                           class="form-label">
+                                        Valor do título (R$)
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="valor_titulo"
+                                           name="valor_titulo"
+                                           inputmode="decimal"
+                                           maxlength="30"
+                                           placeholder="0,00">
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <label for="data_apresentacao"
+                                           class="form-label">
+                                        Data de apresentação
+                                    </label>
+
+                                    <input type="date"
+                                           class="form-control"
+                                           id="data_apresentacao"
+                                           name="data_apresentacao">
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <label for="data_vencimento"
+                                           class="form-label">
+                                        Data de vencimento
+                                    </label>
+
+                                    <input type="date"
+                                           class="form-control"
+                                           id="data_vencimento"
+                                           name="data_vencimento">
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="observacoes"
+                                           class="form-label">
+                                        Observações
+                                    </label>
+
+                                    <textarea class="form-control"
+                                              id="observacoes"
+                                              name="observacoes"
+                                              rows="3"
+                                              maxlength="2000"
+                                              placeholder="Informações complementares..."></textarea>
+                                </div>
+
+                            </div>
+
+                            <!-- BOTÕES DO FORMULÁRIO -->
+                            <div class="d-flex flex-wrap justify-content-end
+                                        gap-2 border-top pt-3">
+
+                                <button type="reset"
+                                        class="btn btn-outline-secondary"
+                                        id="btn-limpar-formulario">
+
+                                    <i class="bi bi-eraser me-1"
+                                       aria-hidden="true"></i>
+                                    Limpar campos
+                                </button>
+
+                                <button type="submit"
+                                        class="btn btn-success"
+                                        id="btn-salvar-intimacao">
+
+                                    <i class="bi bi-check2-circle me-1"
+                                       aria-hidden="true"></i>
+                                    Cadastrar intimação
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                    <!-- =================================================
+                         ABA 2 — IMPORTAÇÃO CSV / JSON
+                         ================================================= -->
+
+                    <div class="tab-pane fade"
+                         id="painel-importacao"
+                         role="tabpanel"
+                         aria-labelledby="aba-importacao"
+                         tabindex="0">
+
+                        <div class="mb-4">
+                            <h2 class="h5 fw-bold">
+                                <i class="bi bi-file-earmark-arrow-up me-2"
+                                   aria-hidden="true"></i>
+                                Importação em lote
+                            </h2>
+
+                            <p class="text-secondary mb-0">
+                                Selecione um arquivo, confira os dados
+                                identificados e valide os registros antes
+                                de confirmar a importação.
+                            </p>
+                        </div>
+
+                        <div class="alert alert-warning border-0">
+                            <i class="bi bi-exclamation-triangle me-2"
+                               aria-hidden="true"></i>
+
+                            A importação não deve ser considerada concluída
+                            até que os registros sejam validados e gravados
+                            no banco de dados.
+                        </div>
+
+                        <div class="border rounded-3 p-3 p-md-4 mb-4">
+
+                            <div class="row g-3 align-items-end">
+
+                                <div class="col-12 col-lg-8">
+                                    <label for="arquivo-importacao"
+                                           class="form-label fw-semibold">
+                                        Arquivo CSV, JSON ou .261
+                                    </label>
+
+                                    <input type="file"
+                                           class="form-control"
+                                           id="arquivo-importacao"
+                                           accept=".csv,.json,.261,text/csv,application/json">
+
+                                    <div class="form-text">
+                                        CSV em UTF-8, JSON com lista de
+                                        registros ou arquivo .261 (FEBRABAN).
+                                        Limite inicial sugerido:
+                                        10 MB por arquivo.
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-lg-4">
+                                    <button type="button"
+                                            class="btn btn-outline-success w-100"
+                                            id="btn-analisar-arquivo">
+
+                                        <i class="bi bi-search me-1"
+                                           aria-hidden="true"></i>
+                                        Analisar arquivo
+                                    </button>
+                                </div>
+
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        id="btn-baixar-modelo-csv">
+
+                                    <i class="bi bi-filetype-csv me-1"
+                                       aria-hidden="true"></i>
+                                    Baixar modelo CSV
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        id="btn-baixar-modelo-json">
+
+                                    <i class="bi bi-filetype-json me-1"
+                                       aria-hidden="true"></i>
+                                    Baixar modelo JSON
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <!-- RESULTADO DA ANÁLISE -->
+                        <div id="resultado-importacao"
+                             class="d-none mb-4"
+                             aria-live="polite">
+
+                            <h3 class="h6 fw-bold mb-3">
+                                Resultado da análise
+                            </h3>
+
+                            <div class="row g-3 mb-3">
+
+                                <div class="col-6 col-lg-3">
+                                    <div class="border rounded-3 p-3">
+                                        <div class="small text-secondary">
+                                            Identificados
+                                        </div>
+
+                                        <div class="fs-4 fw-bold"
+                                             id="importacao-total">0</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-lg-3">
+                                    <div class="border rounded-3 p-3">
+                                        <div class="small text-secondary">
+                                            Válidos
+                                        </div>
+
+                                        <div class="fs-4 fw-bold text-success"
+                                             id="importacao-validos">0</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-lg-3">
+                                    <div class="border rounded-3 p-3">
+                                        <div class="small text-secondary">
+                                            Com problemas
+                                        </div>
+
+                                        <div class="fs-4 fw-bold text-danger"
+                                             id="importacao-invalidos">0</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-lg-3">
+                                    <div class="border rounded-3 p-3">
+                                        <div class="small text-secondary">
+                                            Duplicados
+                                        </div>
+
+                                        <div class="fs-4 fw-bold"
+                                             id="importacao-duplicados">0</div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="table-responsive border rounded-3">
+
+                                <table class="table table-hover align-middle
+                                              mb-0">
+
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col">Linha</th>
+                                            <th scope="col">Devedor</th>
+                                            <th scope="col">Categoria</th>
+                                            <th scope="col">Cartório</th>
+                                            <th scope="col">Validação</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="tabela-previa-importacao">
+                                        <tr>
+                                            <td colspan="5"
+                                                class="text-center text-secondary
+                                                       py-4">
+                                                Nenhum arquivo analisado.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-end
+                                        gap-2 mt-3">
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        id="btn-cancelar-importacao">
+
+                                    Cancelar
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-success"
+                                        id="btn-confirmar-importacao"
+                                        disabled>
+
+                                    <i class="bi bi-check2-circle me-1"
+                                       aria-hidden="true"></i>
+                                    Importar registros válidos
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- =================================================
+                         ABA 3 — CONSULTA E MANUTENÇÃO
+                         ================================================= -->
+
+                    <div class="tab-pane fade"
+                         id="painel-consulta"
+                         role="tabpanel"
+                         aria-labelledby="aba-consulta"
+                         tabindex="0">
+
+                        <div class="d-flex flex-wrap justify-content-between
+                                    align-items-center gap-3 mb-4">
+
+                            <div>
+                                <h2 class="h5 fw-bold mb-1">
+                                    Consultar intimações
+                                </h2>
+
+                                <p class="text-secondary small mb-0">
+                                    Pesquise e gerencie os registros cadastrados.
+                                </p>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button"
+                                        class="btn btn-outline-success"
+                                        id="btn-exportar-json">
+
+                                    <i class="bi bi-download me-1"
+                                       aria-hidden="true"></i>
+                                    Exportar JSON
+                                </button>
+
+                                <!-- Ajuste 08/12/2026: exclusão em massa com
+                                     segurança (exporta o relatório antes de
+                                     excluir). -->
+                                <button type="button"
+                                        class="btn btn-outline-danger"
+                                        id="btn-excluir-em-massa"
+                                        disabled>
+
+                                    <i class="bi bi-trash me-1"
+                                       aria-hidden="true"></i>
+                                    Excluir em massa
+                                </button>
+
+                                <!-- Ajuste 08/12/2026: "Selecionar todas" como
+                                     botão visível — o checkbox do cabeçalho
+                                     some no celular. Seleciona todas as
+                                     linhas filtradas na tela. -->
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        id="btn-selecionar-todas-ti">
+
+                                    <i class="bi bi-check-all me-1"
+                                       aria-hidden="true"></i>
+                                    Selecionar todas
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <!-- FILTROS -->
+                        <form id="form-filtros" class="mb-4">
+
+                            <div class="row g-3">
+
+                                <div class="col-12 col-lg-6">
+                                    <label for="filtro-busca"
+                                           class="form-label">
+                                        Buscar registro
+                                    </label>
+
+                                    <input type="search"
+                                           class="form-control"
+                                           id="filtro-busca"
+                                           placeholder="ID, devedor, CPF/CNPJ ou protocolo">
+
+                                </div>
+
+                                <div class="col-12 col-sm-6 col-lg-3">
+                                    <label for="filtro-categoria"
+                                           class="form-label">
+                                        Categoria
+                                    </label>
+
+                                    <select class="form-select"
+                                            id="filtro-categoria">
+
+                                        <option value="">
+                                            Todas as categorias
+                                        </option>
+
+                                        <option value="G">
+                                            G — Grandes (Bancos)
+                                        </option>
+
+                                        <option value="GC">
+                                            GC — Grandes (CDA)
+                                        </option>
+
+                                        <option value="P">
+                                            P — Pequenos
+                                        </option>
+
+                                        <option value="nao_classificado">
+                                            Não classificado
+                                        </option>
+
+                                    </select>
+                                </div>
+
+                                <div class="col-12 col-sm-6 col-lg-3">
+                                    <label for="filtro-cartorio"
+                                           class="form-label">
+                                        Cartório
+                                    </label>
+
+                                    <select class="form-select"
+                                            id="filtro-cartorio">
+
+                                        <option value="2º Tabelionato de Protestos de Porto Alegre" selected>
+                                            2º Tabelionato de Protestos de Porto Alegre
+                                        </option>
+
+                                    </select>
+                                </div>
+
+                                <div class="col-12 d-flex flex-wrap gap-2">
+
+                                    <button type="submit"
+                                            class="btn btn-success">
+
+                                        <i class="bi bi-search me-1"
+                                           aria-hidden="true"></i>
+                                        Filtrar
+                                    </button>
+
+                                    <button type="reset"
+                                            class="btn btn-outline-secondary"
+                                            id="btn-limpar-filtros">
+
+                                        Limpar filtros
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </form>
+
+                        <!-- CONTAGEM -->
+                        <div class="d-flex flex-wrap justify-content-between
+                                    align-items-center gap-2 mb-3">
+
+                            <span class="small text-secondary"
+                                  id="resultado-contagem"
+                                  aria-live="polite">
+                                0 registros encontrados
+                            </span>
+
+                            <span class="small text-secondary">
+                                Os identificadores são independentes
+                                do número do protocolo.
+                            </span>
+
+                        </div>
+
+                        <!-- TABELA -->
+                        <div class="table-responsive border rounded-3">
+
+                            <table class="table table-hover align-middle mb-0"
+                                   id="tabela-intimacoes">
+
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">
+                                            <input type="checkbox"
+                                                   class="form-check-input"
+                                                   id="selecionar-todas-intimacoes"
+                                                   aria-label="Selecionar todas as intimações">
+                                        </th>
+                                        <th scope="col">Identificador</th>
+                                        <th scope="col">Devedor</th>
+                                        <th scope="col">Categoria</th>
+                                        <th scope="col">Cartório</th>
+                                        <th scope="col">Protocolo</th>
+                                        <th scope="col"
+                                            class="text-end">
+                                            Ações
+                                        </th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="lista-intimacoes">
+
+                                    <tr>
+                                        <td colspan="6"
+                                            class="text-center text-secondary
+                                                   py-5">
+
+                                            <i class="bi bi-inbox fs-2 d-block
+                                                      mb-2"
+                                               aria-hidden="true"></i>
+
+                                            Nenhuma intimação cadastrada.
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p class="small text-secondary mt-3 mb-0">
+                            A exclusão e a edição são protegidas por
+                            permissões (só o TI) e registradas em
+                            histórico auditável. A exclusão é em dois
+                            passos: primeiro o registro é marcado como
+                            excluído; a exclusão definitiva acontece
+                            depois da exportação para o banco externo.
+                            A exclusão em massa exporta o relatório
+                            completo antes de excluir e só prossegue se
+                            o download for concluído.
+                        </p>
+
+                        <div class="card border-warning mt-4">
+                            <div class="card-body">
+                                <h3 class="h6 fw-bold mb-1">
+                                    Exclusões pendentes
+                                </h3>
+
+                                <p class="small text-secondary mb-3">
+                                    Registros marcados para exclusão
+                                    (etapa 1). A exclusão definitiva
+                                    (etapa 2) só deve acontecer depois que
+                                    os dados forem exportados para o banco
+                                    externo. A purga em lote depende da
+                                    função <code>purgar_excluidos</code>,
+                                    cujo rascunho está em
+                                    <code>reconstrucao/purga-excluidos.sql</code>
+                                    e ainda não foi aplicado no banco.
+                                </p>
+
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Protocolo</th>
+                                                <th>Devedor</th>
+                                                <th>Marcado em</th>
+                                                <th>Ações</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody id="lista-exclusoes-pendentes">
+                                            <tr>
+                                                <td colspan="5"
+                                                    class="text-center text-secondary py-3">
+                                                    Nenhuma exclusão pendente.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         MODAL — EDITAR INTIMAÇÃO
+         ===================================================== -->
+
+    <div class="modal fade"
+         id="modal-editar-intimacao"
+         tabindex="-1"
+         aria-labelledby="titulo-modal-editar"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h2 class="modal-title fs-5"
+                        id="titulo-modal-editar">
+
+                        <i class="bi bi-pencil-square me-2"
+                           aria-hidden="true"></i>
+                        Editar intimação
+                    </h2>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Fechar"></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="alert alert-info small">
+                        O identificador do registro não pode ser alterado
+                        por este formulário.
+                    </div>
+
+                    <form id="form-editar-intimacao" novalidate>
+
+                        <input type="hidden" id="editar-id" name="id">
+
+                        <div class="row g-3">
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">
+                                    Categoria atual (calculada)
+                                </label>
+
+                                <div class="form-control-plaintext fw-semibold"
+                                     id="editar-categoria-atual">—</div>
+
+                                <div class="form-text">
+                                    A categoria é calculada pelo sistema.
+                                    Para corrigir, use o campo abaixo.
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="corrigir-categoria"
+                                       class="form-label">
+                                    Corrigir categoria
+                                </label>
+
+                                <select class="form-select"
+                                        id="corrigir-categoria"
+                                        name="corrigir-categoria">
+
+                                    <option value="">
+                                        Manter a categoria atual
+                                    </option>
+
+                                    <option value="G">
+                                        G — Grandes (Bancos)
+                                    </option>
+
+                                    <option value="GC">
+                                        GC — Grandes (CDA)
+                                    </option>
+
+                                    <option value="P">
+                                        P — Pequenos
+                                    </option>
+
+                                    <option value="nao_classificado">
+                                        Não classificado
+                                    </option>
+
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="corrigir-motivo"
+                                       class="form-label">
+                                    Motivo da correção
+                                </label>
+
+                                <textarea class="form-control"
+                                          id="corrigir-motivo"
+                                          name="corrigir-motivo"
+                                          rows="2"
+                                          maxlength="1000"
+                                          placeholder="Obrigatório quando corrigir a categoria"></textarea>
+
+                                <div class="form-text">
+                                    A correção fica registrada (quem corrigiu,
+                                    quando e por quê) e a classificação
+                                    calculada fica guardada no histórico.
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="editar-cartorio"
+                                       class="form-label">
+                                    Cartório responsável *
+                                </label>
+
+                                <select class="form-select"
+                                        id="editar-cartorio"
+                                        name="cartorio"
+                                        required>
+
+                                    <option value="2º Tabelionato de Protestos de Porto Alegre" selected>
+                                        2º Tabelionato de Protestos de Porto Alegre
+                                    </option>
+
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md-8">
+                                <label for="editar-devedor"
+                                       class="form-label">
+                                    Nome ou razão social *
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-devedor"
+                                       name="devedor"
+                                       maxlength="200"
+                                       required>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label for="editar-cpf-cnpj"
+                                       class="form-label">
+                                    CPF ou CNPJ
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-cpf-cnpj"
+                                       name="cpf_cnpj"
+                                       maxlength="18">
+                            </div>
+
+                            <div class="col-12 col-md-8">
+                                <label for="editar-logradouro"
+                                       class="form-label">
+                                    Logradouro
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-logradouro"
+                                       name="logradouro"
+                                       maxlength="200">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label for="editar-numero"
+                                       class="form-label">
+                                    Número
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-numero"
+                                       name="numero"
+                                       maxlength="30">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label for="editar-cep"
+                                       class="form-label">
+                                    CEP
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-cep"
+                                       name="cep"
+                                       maxlength="9">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label for="editar-bairro"
+                                       class="form-label">
+                                    Bairro
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-bairro"
+                                       name="bairro"
+                                       maxlength="100">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label for="editar-cidade"
+                                       class="form-label">
+                                    Município
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-cidade"
+                                       name="cidade"
+                                       maxlength="100">
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="editar-protocolo"
+                                       class="form-label">
+                                    Número do protocolo
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-protocolo"
+                                       name="protocolo"
+                                       maxlength="100">
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="editar-referencia"
+                                       class="form-label">
+                                    Referência externa
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-referencia"
+                                       name="referencia"
+                                       maxlength="150">
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="editar-tipo-titulo"
+                                       class="form-label">
+                                    Tipo de título
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-tipo-titulo"
+                                       name="tipo_titulo"
+                                       maxlength="100">
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="editar-apresentante"
+                                       class="form-label">
+                                    Apresentante ou credor
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-apresentante"
+                                       name="apresentante"
+                                       maxlength="200">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label for="editar-valor"
+                                       class="form-label">
+                                    Valor do título (R$)
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="editar-valor"
+                                       name="valor_titulo"
+                                       maxlength="30">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label for="editar-data-apresentacao"
+                                       class="form-label">
+                                    Data de apresentação
+                                </label>
+
+                                <input type="date"
+                                       class="form-control"
+                                       id="editar-data-apresentacao"
+                                       name="data_apresentacao">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label for="editar-data-vencimento"
+                                       class="form-label">
+                                    Data de vencimento
+                                </label>
+
+                                <input type="date"
+                                       class="form-control"
+                                       id="editar-data-vencimento"
+                                       name="data_vencimento">
+                            </div>
+
+                            <div class="col-12">
+                                <label for="editar-observacoes"
+                                       class="form-label">
+                                    Observações
+                                </label>
+
+                                <textarea class="form-control"
+                                          id="editar-observacoes"
+                                          name="observacoes"
+                                          rows="3"
+                                          maxlength="2000"></textarea>
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            form="form-editar-intimacao"
+                            class="btn btn-success"
+                            id="btn-confirmar-edicao">
+
+                        <i class="bi bi-check2 me-1"
+                           aria-hidden="true"></i>
+                        Salvar alterações
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         MODAL — HISTÓRICO DE ALTERAÇÕES
+         ===================================================== -->
+
+    <div class="modal fade"
+         id="modal-historico-intimacao"
+         tabindex="-1"
+         aria-labelledby="titulo-modal-historico"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h2 class="modal-title fs-5"
+                        id="titulo-modal-historico">
+
+                        <i class="bi bi-clock-history me-2"
+                           aria-hidden="true"></i>
+                        Histórico da intimação
+                    </h2>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Fechar"></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <div class="small text-secondary">
+                            Identificador
+                        </div>
+
+                        <div class="fw-semibold"
+                             id="historico-identificador">
+                            —
+                        </div>
+                    </div>
+
+                    <div id="historico-conteudo"
+                         aria-live="polite">
+
+                        <p class="text-secondary">
+                            Nenhum evento registrado.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Fechar
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         MODAL — CONFIRMAR EXCLUSÃO
+         ===================================================== -->
+
+    <div class="modal fade"
+         id="modal-excluir-intimacao"
+         tabindex="-1"
+         aria-labelledby="titulo-modal-excluir"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h2 class="modal-title fs-5 text-danger"
+                        id="titulo-modal-excluir">
+
+                        <i class="bi bi-trash me-2"
+                           aria-hidden="true"></i>
+                        Excluir intimação
+                    </h2>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Fechar"></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <p>
+                        Esta é a <strong>etapa 1 da exclusão</strong>:
+                        o registro será marcado como excluído e sairá
+                        das listas de trabalho. A exclusão definitiva
+                        (etapa 2) só acontece depois que os dados forem
+                        exportados para o banco externo — veja a seção
+                        "Exclusões pendentes" na aba de consulta.
+                    </p>
+
+                    <div class="mb-3">
+                        <label for="motivo-exclusao"
+                               class="form-label">
+                            Motivo da exclusão *
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="motivo-exclusao"
+                                  name="motivo-exclusao"
+                                  rows="3"
+                                  maxlength="1000"
+                                  required
+                                  placeholder="Informe o motivo da exclusão"></textarea>
+                    </div>
+
+                    <div class="alert alert-danger small mb-0">
+                        A exclusão definitiva respeita as permissões e as
+                        regras de retenção aplicáveis. O histórico de
+                        auditoria não é apagado junto com o registro.
+                    </div>
+
+                    <input type="hidden"
+                           id="excluir-id"
+                           name="excluir-id">
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger"
+                            id="btn-confirmar-exclusao">
+
+                        Marcar para exclusão
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ÁREA DE NOTIFICAÇÕES -->
+    <div class="toast-container position-fixed bottom-0 end-0
+                p-3"
+         id="atonexo-notificacoes"
+         aria-live="polite"
+         aria-atomic="true">
+    </div>
+
+</main>
+
+    <!-- =====================================================
+         RODAPÉ INSTITUCIONAL
+         ===================================================== -->
+    <footer class="rodape">
+        <div class="container">
+            <div class="row align-items-center">
+
+                <div class="col-md-6">
+                    <p class="rodape-texto">
+                        &copy; <span id="anoAtual"></span>
+                        <span class="marca-atonexo">AtoNexo</span>.
+                        Todos os direitos reservados.
+                    </p>
+                </div>
+
+                <div class="col-md-6 text-md-end">
+                    <p class="rodape-texto">
+                        Tecnologia a serviço da organização e da eficiência.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================
+         JAVASCRIPT ESSENCIAL
+         ===================================================== -->
+    <script>
+        "use strict";
+
+        // Atualiza automaticamente o ano do rodapé.
+        document.getElementById("anoAtual").textContent =
+            new Date().getFullYear();
+    </script>
+
+<script>
+/* =========================================================
+   ATONEXO — INTEGRAÇÃO SUPABASE (banco novo, 08/12/2026)
+   Página do TI (D3): só usuários com papel "ti" e aprovados
+   podem cadastrar, editar, importar e excluir. A categoria
+   G/GC/P é calculada pelo classificador (D1); o TI pode
+   corrigir na mão com motivo e registro (D9). Exclusão em
+   dois passos (D10). Não há mais transferência entre
+   cartórios (D4). A autorização efetiva também depende das
+   políticas RLS.
+   ========================================================= */
+(async function () {
+    "use strict";
+
+    const SUPABASE_URL = "https://dlxqahkjhuocsssosqyj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_IJ704qHttTZHtI_q8E7CCw_siVAy7Ex";
+
+    const TABELA = "intimacoes";
+    const TABELA_PERFIS = "perfis_usuarios";
+    // Ajuste 08/12/2026 (I3.5): intimacoes_historico não existe mais;
+    // o histórico agora é auditoria_eventos.
+    const TABELA_HISTORICO = "auditoria_eventos";
+    const TABELA_APRESENTANTES = "apresentantes";
+    const TABELA_ESPECIES = "especies_titulo";
+    const TAMANHO_PAGINA = 1000;
+
+    // Ajuste 08/12/2026: sistema de cartório único (decisão do Rodrigo) —
+    // sem cartorio_1/cartorio_2. O valor é o nome real do cartório.
+    const CARTORIO_UNICO = "2º Tabelionato de Protestos de Porto Alegre";
+    const CARTORIOS = {
+        [CARTORIO_UNICO]: "2º Tabelionato de Protestos de Porto Alegre"
+    };
+
+    // Ajuste 08/12/2026 (I3.1/I3.2): CAMPOS são as colunas da tabela
+    // intimacoes no banco novo. A categoria NÃO é preenchida na mão —
+    // ela vem do classificador. "apresentante" (texto livre) virou
+    // apresentante_nome_original; o documento do apresentante e o
+    // flag de ausência são parâmetros da importação/classificação.
+    const CAMPOS = [
+        "categoria", "cartorio", "protocolo", "referencia",
+        "devedor", "cpf_cnpj", "logradouro", "numero",
+        "complemento", "bairro", "cep", "cidade", "uf",
+        "apresentante_nome_original", "tipo_titulo", "data_apresentacao",
+        "data_vencimento", "valor_titulo", "observacoes"
+    ];
+
+    // Campos do modelo de importação: as colunas da tabela (menos a
+    // categoria, que é calculada) mais os parâmetros que o
+    // importar_lote aceita (documento do apresentante, ausência
+    // confirmada, número da CDA e nº do estabelecimento).
+    const CAMPOS_MODELO = [
+        ...CAMPOS.filter(campo => campo !== "categoria"),
+        "apresentante_documento",
+        "apresentante_ausente",
+        "numero_cda",
+        "numero_estabelecimento"
+    ];
+
+    // O campo do formulário continua com id "apresentante"; aqui vai
+    // para a coluna apresentante_nome_original.
+    const MAPA_CAMPOS_FORMULARIO = {
+        apresentante_nome_original: "apresentante"
+    };
+
+    const $ = id => document.getElementById(id);
+
+    let supabase = null;
+    let registros = [];
+    let registrosExcluidos = [];
+    let registrosImportacao = [];
+    let usuarioAtual = null;
+    let registroParaExcluir = null;
+    let autorizacaoAtiva = false;
+
+    /* =====================================================
+       MENSAGENS E FUNÇÕES AUXILIARES
+       ===================================================== */
+
+    function notificar(mensagem, tipo = "info") {
+        const container = $("atonexo-notificacoes");
+
+        if (!container) {
+            console.log(`[AtoNexo] ${mensagem}`);
+            return;
+        }
+
+        const alerta = document.createElement("div");
+        alerta.className =
+            `alert alert-${tipo} alert-dismissible fade show shadow-sm`;
+        alerta.setAttribute("role", "alert");
+        alerta.textContent = mensagem;
+
+        const fechar = document.createElement("button");
+        fechar.type = "button";
+        fechar.className = "btn-close";
+        fechar.setAttribute("aria-label", "Fechar");
+        fechar.addEventListener("click", () => alerta.remove());
+
+        alerta.appendChild(fechar);
+        container.appendChild(alerta);
+
+        window.setTimeout(() => alerta.remove(), 7000);
+    }
+
+    function erroLegivel(erro) {
+        return erro?.message || "Ocorreu um erro inesperado.";
+    }
+
+    function escapar(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[caractere]);
+    }
+
+    function normalizarTexto(valor) {
+        return String(valor ?? "").trim();
+    }
+
+    function formatarData(valor) {
+        if (!valor) return "—";
+
+        const texto = String(valor).slice(0, 10);
+        const partes = texto.split("-");
+
+        if (partes.length === 3) {
+            const [ano, mes, dia] = partes.map(Number);
+            const data = new Date(Date.UTC(ano, mes - 1, dia));
+
+            if (
+                data.getUTCFullYear() === ano &&
+                data.getUTCMonth() === mes - 1 &&
+                data.getUTCDate() === dia
+            ) {
+                return data.toLocaleDateString("pt-BR", {
+                    timeZone: "UTC"
+                });
+            }
+        }
+
+        return texto;
+    }
+
+    function converterDataISO(valor) {
+        const texto = normalizarTexto(valor);
+        if (!texto) return null;
+
+        let iso = texto;
+
+        const brasileira = texto.match(
+            /^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/
+        );
+
+        if (brasileira) {
+            iso =
+                `${brasileira[3]}-` +
+                `${brasileira[2].padStart(2, "0")}-` +
+                `${brasileira[1].padStart(2, "0")}`;
+        }
+
+        const correspondencia = iso.match(
+            /^(\d{4})-(\d{2})-(\d{2})$/
+        );
+
+        if (!correspondencia) {
+            throw new Error(
+                `Data inválida: ${texto}. Use AAAA-MM-DD ou DD/MM/AAAA.`
+            );
+        }
+
+        const ano = Number(correspondencia[1]);
+        const mes = Number(correspondencia[2]);
+        const dia = Number(correspondencia[3]);
+        const data = new Date(Date.UTC(ano, mes - 1, dia));
+
+        if (
+            data.getUTCFullYear() !== ano ||
+            data.getUTCMonth() !== mes - 1 ||
+            data.getUTCDate() !== dia
+        ) {
+            throw new Error(`Data inexistente: ${texto}.`);
+        }
+
+        return iso;
+    }
+
+    function formatarValor(valor) {
+        if (valor === null || valor === undefined || valor === "") {
+            return "—";
+        }
+
+        const numero = Number(valor);
+
+        return Number.isFinite(numero)
+            ? numero.toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            })
+            : String(valor);
+    }
+
+    function valorNumerico(valor) {
+        if (
+            valor === null ||
+            valor === undefined ||
+            normalizarTexto(valor) === ""
+        ) {
+            return null;
+        }
+
+        if (typeof valor === "number") {
+            if (!Number.isFinite(valor)) {
+                throw new Error("Valor monetário inválido.");
+            }
+            return valor;
+        }
+
+        let texto = String(valor)
+            .trim()
+            .replace(/\s/g, "")
+            .replace(/^R\$/i, "");
+
+        if (texto.includes(",") && texto.includes(".")) {
+            texto = texto.replace(/\./g, "").replace(",", ".");
+        } else if (texto.includes(",")) {
+            texto = texto.replace(",", ".");
+        }
+
+        const numero = Number(texto);
+
+        if (!Number.isFinite(numero)) {
+            throw new Error(`Valor monetário inválido: ${valor}`);
+        }
+
+        return numero;
+    }
+
+    function nomeCartorio(codigo) {
+        return CARTORIOS[codigo] || codigo || "Não informado";
+    }
+
+    function exigirAcesso() {
+        if (!autorizacaoAtiva || !usuarioAtual) {
+            notificar(
+                "Sua sessão não está autorizada. Entre novamente pelo login do AtoNexo.",
+                "warning"
+            );
+            return false;
+        }
+
+        return true;
+    }
+
+    function abrirModal(id) {
+        const elemento = $(id);
+
+        if (!elemento || !window.bootstrap?.Modal) {
+            notificar(
+                `Não foi possível abrir a janela ${id}.`,
+                "danger"
+            );
+            return;
+        }
+
+        window.bootstrap.Modal.getOrCreateInstance(elemento).show();
+    }
+
+    function fecharModal(id) {
+        const elemento = $(id);
+
+        if (elemento && window.bootstrap?.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(elemento).hide();
+        }
+    }
+
+    /* =====================================================
+       BIBLIOTECA SUPABASE E AUTENTICAÇÃO
+       REMOVIDA A RESTRIÇÃO EXCLUSIVA AO PERFIL TI.
+       ===================================================== */
+
+    function carregarBibliotecaSupabase() {
+        if (window.supabase?.createClient) {
+            return Promise.resolve();
+        }
+
+        return new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+
+            script.src =
+                "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+
+            script.onload = resolve;
+            script.onerror = () => reject(
+                new Error("Não foi possível carregar a biblioteca Supabase.")
+            );
+
+            document.head.appendChild(script);
+        });
+    }
+
+    async function iniciarSupabase() {
+        await carregarBibliotecaSupabase();
+
+        supabase = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const { data, error } = await supabase.auth.getSession();
+
+        if (error) throw error;
+
+        if (!data?.session?.user) {
+            // Ajuste 08/12/2026: sem sessão, vai para o login (como as
+            // outras páginas) em vez de só mostrar o aviso.
+            window.location.replace("./index.html");
+            return false;
+        }
+
+        usuarioAtual = data.session.user;
+
+        // Ajuste 08/12/2026 (I3.8/D3): só o TI usa esta página. O papel
+        // é lido em perfis_usuarios; quem não for TI aprovado vê um
+        // aviso em vez de erros do banco ao tentar salvar.
+        const { data: perfil, error: erroPerfil } = await supabase
+            .from(TABELA_PERFIS)
+            .select("papel, status_cadastro")
+            .eq("id", usuarioAtual.id)
+            .maybeSingle();
+
+        if (erroPerfil) throw erroPerfil;
+
+        if (!perfil || perfil.papel !== "ti" || perfil.status_cadastro !== "aprovado") {
+            bloquearSistema(
+                "Esta página é exclusiva do TI. Seu perfil está como " +
+                `"${perfil?.papel || "sem papel"}"` +
+                (perfil?.status_cadastro
+                    ? ` (${perfil.status_cadastro})`
+                    : "") +
+                ". Procure o administrador se o papel estiver errado."
+            );
+            return false;
+        }
+
+        autorizacaoAtiva = true;
+
+        notificar(
+            `Sessão autenticada: ${usuarioAtual.email || usuarioAtual.id} (TI).`,
+            "success"
+        );
+
+        return true;
+    }
+
+    function bloquearSistema(mensagem) {
+        autorizacaoAtiva = false;
+        usuarioAtual = null;
+
+        notificar(mensagem, "danger");
+
+        document.querySelectorAll(
+            "#form-intimacao button, " +
+            "#form-editar-intimacao button, " +
+            "#form-filtros button, " +
+            "#btn-analisar-arquivo, " +
+            "#btn-confirmar-importacao, " +
+            "#btn-exportar-json, " +
+            "#btn-exportar-csv"
+        ).forEach(botao => {
+            botao.disabled = true;
+        });
+    }
+
+    /* Ajuste 08/12/2026: sair do sistema (botão não existia). */
+    async function sairDoSistema() {
+        const botao = $("btn-sair");
+        if (!supabase) {
+            window.location.replace("./index.html");
+            return;
+        }
+        if (botao) {
+            botao.disabled = true;
+            botao.textContent = "Saindo...";
+        }
+        try {
+            const { error } = await supabase.auth.signOut({ scope: "local" });
+            if (error) throw error;
+            window.location.replace("./index.html");
+        } catch (erro) {
+            console.error("[AtoNexo]", erro);
+            if (botao) {
+                botao.disabled = false;
+                botao.innerHTML = '<i class="bi bi-box-arrow-right me-1"></i> Sair';
+            }
+            notificar("Não foi possível sair: " + erroLegivel(erro), "danger");
+        }
+    }
+
+    /* =====================================================
+       LEITURA PAGINADA
+       ===================================================== */
+
+    async function buscarTodosRegistros() {
+        const todos = [];
+        let inicio = 0;
+
+        while (true) {
+            const fim = inicio + TAMANHO_PAGINA - 1;
+
+            const { data, error } = await supabase
+                .from(TABELA)
+                .select("*")
+                .order("id", { ascending: false })
+                .range(inicio, fim);
+
+            if (error) throw error;
+
+            todos.push(...(data || []));
+
+            if (!data || data.length < TAMANHO_PAGINA) break;
+
+            inicio += TAMANHO_PAGINA;
+        }
+
+        return todos;
+    }
+
+    async function carregarRegistros() {
+        if (!exigirAcesso()) return;
+
+        const corpo = $("lista-intimacoes");
+
+        if (corpo) {
+            corpo.innerHTML =
+                '<tr><td colspan="20" class="text-center py-4">' +
+                "Carregando registros do Supabase..." +
+                "</td></tr>";
+        }
+
+        try {
+            const todos = await buscarTodosRegistros();
+
+            // Ajuste 08/12/2026 (D10): registros marcados para exclusão
+            // (excluido_em preenchido) saem da lista de trabalho e vão
+            // para a seção "Exclusões pendentes".
+            registros = todos.filter(r => !r.excluido_em);
+            registrosExcluidos = todos.filter(r => r.excluido_em);
+
+            atualizarIndicadores();
+            aplicarFiltros();
+            renderizarExclusoesPendentes();
+        } catch (erro) {
+            console.error(erro);
+
+            if (corpo) {
+                corpo.innerHTML =
+                    `<tr><td colspan="20" class="text-danger text-center py-4">` +
+                    `Não foi possível consultar os registros: ` +
+                    `${escapar(erroLegivel(erro))}</td></tr>`;
+            }
+
+            notificar(
+                "Falha ao carregar registros: " + erroLegivel(erro),
+                "danger"
+            );
+        }
+    }
+
+    /* =====================================================
+       INDICADORES E FILTROS
+       ===================================================== */
+
+    function atualizarIndicadores(lista = registros) {
+        if ($("total-intimacoes")) {
+            $("total-intimacoes").textContent = lista.length;
+        }
+
+        // Ajuste 08/12/2026 (I3.1): contadores por categoria G/GC/P e
+        // não classificados. "Sem cartório" não existe mais: cartorio é
+        // obrigatório no banco novo.
+        const contar = categoria =>
+            lista.filter(r => r.categoria === categoria).length;
+
+        if ($("total-g")) $("total-g").textContent = contar("G");
+        if ($("total-gc")) $("total-gc").textContent = contar("GC");
+        if ($("total-p")) $("total-p").textContent = contar("P");
+
+        if ($("total-nao-classificados")) {
+            $("total-nao-classificados").textContent =
+                contar("nao_classificado");
+        }
+    }
+
+    function aplicarFiltros() {
+        const busca = normalizarTexto($("filtro-busca")?.value)
+            .toLocaleLowerCase("pt-BR");
+
+        const categoria = $("filtro-categoria")?.value || "";
+        const cartorio = $("filtro-cartorio")?.value || "";
+
+        const filtrados = registros.filter(registro => {
+            const texto = [
+                registro.id,
+                registro.protocolo,
+                registro.referencia,
+                registro.devedor,
+                registro.cpf_cnpj,
+                registro.apresentante_nome_original,
+                registro.logradouro,
+                registro.numero,
+                registro.bairro,
+                registro.cidade,
+                registro.cep
+            ].join(" ").toLocaleLowerCase("pt-BR");
+
+            return (
+                (!busca || texto.includes(busca)) &&
+                (!categoria || registro.categoria === categoria) &&
+                (!cartorio || registro.cartorio === cartorio)
+            );
+        });
+
+        renderizarTabela(filtrados);
+
+        if ($("resultado-contagem")) {
+            $("resultado-contagem").textContent =
+                `${filtrados.length} registro(s) encontrado(s).`;
+        }
+    }
+
+    function renderizarTabela(lista) {
+        const corpo = $("lista-intimacoes");
+        if (!corpo) return;
+
+        if (!lista.length) {
+            corpo.innerHTML =
+                '<tr><td colspan="20" class="text-center text-secondary py-4">' +
+                "Nenhum registro encontrado.</td></tr>";
+            // Ajuste 08/12/2026: lista vazia — desmarca o
+            // "selecionar tudo" e atualiza o botão de exclusão em massa.
+            if ($("selecionar-todas-intimacoes")) {
+                $("selecionar-todas-intimacoes").checked = false;
+            }
+            atualizarBotaoExcluirEmMassa();
+            return;
+        }
+
+        corpo.innerHTML = lista.map(registro => {
+            // Ajuste 08/12/2026 (I3.1): selos G/GC/P/não classificado.
+            const seloCategoria = {
+                G: '<span class="badge badge-g">G — Bancos</span>',
+                GC: '<span class="badge badge-gc">GC — CDA</span>',
+                P: '<span class="badge badge-p">P — Pequenos</span>',
+                nao_classificado:
+                    '<span class="badge badge-nao-classificado">Não classificado</span>'
+            }[registro.categoria] ||
+                '<span class="badge badge-nao-classificado">Não classificado</span>';
+
+            // Ajuste 08/12/2026 (I3.7): registro atribuído ou em
+            // diligência não aceita edição direta no banco.
+            const travado =
+                registro.situacao !== "pendente" || registro.intimador_id;
+
+            const categoria = seloCategoria +
+                (travado
+                    ? ' <span class="badge text-bg-secondary" title="Registro atribuído ou em diligência: a edição direta está travada pelo banco.">Travado</span>'
+                    : "");
+
+            return `
+                <tr>
+                    <td>
+                        <input type="checkbox"
+                               class="form-check-input checkbox-intimacao"
+                               value="${escapar(registro.id)}"
+                               ${travado ? "disabled" : ""}
+                               aria-label="Selecionar intimação ${escapar(registro.id)}">
+                    </td>
+                    <td>${escapar(registro.id)}</td>
+                    <td>${categoria}</td>
+                    <td>${escapar(nomeCartorio(registro.cartorio))}</td>
+                    <td>${escapar(registro.protocolo || "—")}</td>
+                    <td>${escapar(registro.devedor || "—")}</td>
+                    <td>${escapar(registro.cpf_cnpj || "—")}</td>
+                    <td>${escapar(registro.cidade || "—")}</td>
+                    <td>${escapar(formatarData(registro.data_apresentacao))}</td>
+                    <td>${escapar(formatarData(registro.data_vencimento))}</td>
+                    <td>${escapar(formatarValor(registro.valor_titulo))}</td>
+                    <td>
+                        <div class="acoes-intimacao">
+                            <button type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                data-acao="editar"
+                                data-id="${escapar(registro.id)}"
+                                title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button"
+                                class="btn btn-sm btn-outline-info"
+                                data-acao="historico"
+                                data-id="${escapar(registro.id)}"
+                                title="Histórico">
+                                <i class="bi bi-clock-history"></i>
+                            </button>
+                            <button type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-acao="excluir"
+                                data-id="${escapar(registro.id)}"
+                                title="Excluir">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+        }).join("");
+
+        // Ajuste 08/12/2026: a lista foi redesenhada — desmarca o
+        // "selecionar tudo" e atualiza o botão de exclusão em massa.
+        if ($("selecionar-todas-intimacoes")) {
+            $("selecionar-todas-intimacoes").checked = false;
+        }
+        atualizarBotaoExcluirEmMassa();
+    }
+
+    /* =====================================================
+       LEITURA E VALIDAÇÃO DOS FORMULÁRIOS
+       ===================================================== */
+
+    // Ajuste 08/12/2026 (I3.1/I3.2/D9): sem "categoria" aqui — a
+    // categoria não é editada direto; a correção é feita no campo
+    // "corrigir categoria" do modal (salvarEdicao). "apresentante"
+    // virou apresentante_nome_original.
+    const CAMPOS_EDICAO = {
+        cartorio: "editar-cartorio",
+        protocolo: "editar-protocolo",
+        referencia: "editar-referencia",
+        devedor: "editar-devedor",
+        cpf_cnpj: "editar-cpf-cnpj",
+        logradouro: "editar-logradouro",
+        numero: "editar-numero",
+        complemento: "editar-complemento",
+        bairro: "editar-bairro",
+        cep: "editar-cep",
+        cidade: "editar-cidade",
+        uf: "editar-uf",
+        apresentante_nome_original: "editar-apresentante",
+        tipo_titulo: "editar-tipo-titulo",
+        data_apresentacao: "editar-data-apresentacao",
+        data_vencimento: "editar-data-vencimento",
+        valor_titulo: "editar-valor",
+        observacoes: "editar-observacoes"
+    };
+
+    function lerFormulario(formulario, prefixo = "") {
+        const dados = {};
+
+        CAMPOS.forEach(campo => {
+            const id = prefixo
+                ? `${prefixo}${campo}`
+                : (MAPA_CAMPOS_FORMULARIO[campo] || campo);
+            let elemento = $(id);
+
+            if (!elemento && formulario) {
+                elemento = formulario.elements.namedItem(campo);
+            }
+
+            if (!elemento) return;
+
+            const valor = normalizarTexto(elemento.value);
+
+            if (campo === "valor_titulo") {
+                dados[campo] = valorNumerico(valor);
+            } else if (
+                campo === "data_apresentacao" ||
+                campo === "data_vencimento"
+            ) {
+                dados[campo] = converterDataISO(valor);
+            } else {
+                dados[campo] = valor || null;
+            }
+        });
+
+        return dados;
+    }
+
+    function validarRegistro(dados) {
+        // Ajuste 08/12/2026 (I3.1): a categoria não é mais validada
+        // aqui — ela é calculada pelo classificador ao salvar/importar.
+
+        if (!Object.hasOwn(CARTORIOS, dados.cartorio)) {
+            throw new Error("Selecione o cartório.");
+        }
+
+        if (!normalizarTexto(dados.protocolo)) {
+            throw new Error("Informe o número do protocolo.");
+        }
+
+        if (!normalizarTexto(dados.devedor)) {
+            throw new Error("Informe o nome ou a razão social do devedor.");
+        }
+
+        for (const campo of ["data_apresentacao", "data_vencimento"]) {
+            if (dados[campo]) {
+                dados[campo] = converterDataISO(dados[campo]);
+            }
+        }
+
+        if (
+            dados.valor_titulo !== null &&
+            !Number.isFinite(dados.valor_titulo)
+        ) {
+            throw new Error("Informe um valor de título válido.");
+        }
+    }
+
+    function rotuloCategoria(categoria) {
+        return {
+            G: "G — Grandes (Bancos)",
+            GC: "GC — Grandes (CDA)",
+            P: "P — Pequenos",
+            nao_classificado: "Não classificado"
+        }[categoria] || "Não classificado";
+    }
+
+    function somenteDigitos(valor) {
+        return String(valor ?? "").replace(/\D/g, "");
+    }
+
+    /*
+     * Ajuste 08/12/2026 (D1): resolve apresentante e espécie nos
+     * catálogos e chama o classificador do banco. O apresentante é
+     * localizado só pelo documento (nomes se repetem); a espécie,
+     * pelo código de 3 letras. Sem dado suficiente, o resultado é
+     * "nao_classificado" e a intimação vai para revisão.
+     */
+    async function resolverApresentante(documento) {
+        if (!documento) return { id: null, legadoId: null };
+
+        const { data, error } = await supabase
+            .from(TABELA_APRESENTANTES)
+            .select("id, legado_id")
+            .eq("documento", documento)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        return data
+            ? { id: data.id, legadoId: data.legado_id }
+            : { id: null, legadoId: null };
+    }
+
+    async function resolverEspecie(tipoTitulo) {
+        const codigo = String(tipoTitulo ?? "").trim().toUpperCase();
+
+        if (!codigo) return { id: null, legadoId: null };
+
+        const { data, error } = await supabase
+            .from(TABELA_ESPECIES)
+            .select("id, legado_id")
+            .eq("codigo_febraban", codigo)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        return data
+            ? { id: data.id, legadoId: data.legado_id }
+            : { id: null, legadoId: null };
+    }
+
+    async function classificarRegistro({ apresentanteDocumento, apresentanteAusente, tipoTitulo }) {
+        const apresentante = await resolverApresentante(apresentanteDocumento);
+        const especie = await resolverEspecie(tipoTitulo);
+
+        const { data, error } = await supabase.rpc("classificar_titulo", {
+            p_apresentante_legado_id: apresentante.legadoId,
+            p_especie_legado_id: especie.legadoId,
+            p_apresentante_ausencia_confirmada: apresentanteAusente
+        });
+
+        if (error) throw error;
+
+        let aviso = "";
+
+        if (data === "nao_classificado") {
+            if (!apresentanteAusente && !apresentante.id && apresentanteDocumento) {
+                aviso = "Apresentante não encontrado no cadastro pelo documento informado. A intimação ficou \"não classificada\" e vai para revisão.";
+            } else if (!especie.id && tipoTitulo) {
+                aviso = "Espécie não encontrada no cadastro (use o código de 3 letras: DMI, CBI, DSI ou CDA). A intimação ficou \"não classificada\" e vai para revisão.";
+            } else {
+                aviso = "Faltam dados para classificar. A intimação ficou \"não classificada\" e vai para revisão.";
+            }
+        }
+
+        return {
+            categoria: data,
+            apresentanteId: apresentante.id,
+            especieId: especie.id,
+            aviso
+        };
+    }
+
+    /*
+     * Ajuste 08/12/2026 (D9): correção manual da categoria, com
+     * motivo e registro. A tabela classificacoes_intimacao só recebe
+     * escrita pela importação; a correção manual fica registrada na
+     * auditoria, com a classificação calculada preservada no histórico.
+     */
+    async function corrigirCategoria(id, categoriaAnterior, categoriaNova, motivo) {
+        const { error } = await supabase
+            .from(TABELA)
+            .update({ categoria: categoriaNova })
+            .eq("id", id);
+
+        if (error) throw error;
+
+        const { error: erroAuditoria } = await supabase.rpc("registrar_auditoria", {
+            p_tipo_evento: "correcao_categoria",
+            p_entidade_tipo: "intimacao",
+            p_entidade_id: String(id),
+            p_dados: {
+                categoria_anterior: categoriaAnterior,
+                categoria_nova: categoriaNova,
+                motivo
+            },
+            p_detalhe: `Categoria corrigida manualmente de ${categoriaAnterior} para ${categoriaNova}. Motivo: ${motivo}`
+        });
+
+        if (erroAuditoria) throw erroAuditoria;
+    }
+
+    /* =====================================================
+       CADASTRO
+       ===================================================== */
+
+    async function salvarNovoRegistro(evento) {
+        evento.preventDefault();
+        if (!exigirAcesso()) return;
+
+        const formulario = $("form-intimacao");
+        if (!formulario) return;
+
+        if (!formulario.checkValidity()) {
+            formulario.classList.add("was-validated");
+            formulario.reportValidity();
+            return;
+        }
+
+        try {
+            const dados = lerFormulario(formulario);
+            validarRegistro(dados);
+
+            // Ajuste 08/12/2026 (I3.1/I3.2/I3.3/D1): a categoria vem do
+            // classificador, não do formulário. Resolve o apresentante
+            // pelo documento e a espécie pelo código de 3 letras e
+            // classifica antes de gravar. A origem "manual" é obrigatória.
+            const documentoApresentante = somenteDigitos(
+                $("apresentante_documento")?.value
+            );
+            const apresentanteAusente =
+                $("apresentante_ausente")?.checked === true;
+
+            const classificacao = await classificarRegistro({
+                apresentanteDocumento: documentoApresentante,
+                apresentanteAusente,
+                tipoTitulo: dados.tipo_titulo
+            });
+
+            const { error } = await supabase
+                .from(TABELA)
+                .insert({
+                    ...dados,
+                    apresentante_id: classificacao.apresentanteId,
+                    especie_titulo_id: classificacao.especieId,
+                    categoria: classificacao.categoria,
+                    origem: "manual",
+                    criado_por: usuarioAtual.id
+                });
+
+            if (error) throw error;
+
+            if (classificacao.aviso) {
+                notificar(classificacao.aviso, "warning");
+            }
+
+            formulario.reset();
+            formulario.classList.remove("was-validated");
+
+            notificar("Intimação cadastrada no Supabase.", "success");
+            await carregarRegistros();
+        } catch (erro) {
+            console.error(erro);
+            notificar(
+                "Não foi possível cadastrar: " + erroLegivel(erro),
+                "danger"
+            );
+        }
+    }
+
+    /* =====================================================
+       EDIÇÃO
+       ===================================================== */
+
+    function prepararEdicao(id) {
+        if (!exigirAcesso()) return;
+
+        const registro = registros.find(
+            r => String(r.id) === String(id)
+        );
+
+        if (!registro) {
+            notificar("Registro não encontrado.", "warning");
+            return;
+        }
+
+        if ($("editar-id")) $("editar-id").value = registro.id;
+
+        // Ajuste 08/12/2026 (I3.7): o banco só permite edição direta
+        // quando a intimação está pendente e sem intimador. Nos demais
+        // casos a edição é travada aqui, com aviso, em vez de falhar
+        // no banco.
+        if (registro.situacao !== "pendente" || registro.intimador_id) {
+            notificar(
+                "Este registro está travado para edição direta " +
+                `(situação: ${registro.situacao || "—"}). ` +
+                "Use as funções do fluxo (atribuir/retirar/diligência).",
+                "warning"
+            );
+            return;
+        }
+
+        if ($("editar-categoria-atual")) {
+            $("editar-categoria-atual").textContent =
+                rotuloCategoria(registro.categoria);
+        }
+
+        if ($("corrigir-categoria")) $("corrigir-categoria").value = "";
+        if ($("corrigir-motivo")) $("corrigir-motivo").value = "";
+
+        Object.entries(CAMPOS_EDICAO).forEach(([campo, idCampo]) => {
+            const elemento = $(idCampo);
+            if (elemento) elemento.value = registro[campo] ?? "";
+        });
+
+        abrirModal("modal-editar-intimacao");
+    }
+
+    async function salvarEdicao(evento) {
+        evento.preventDefault();
+        if (!exigirAcesso()) return;
+
+        const formulario = $("form-editar-intimacao");
+        const id = $("editar-id")?.value;
+
+        if (!formulario || !id) {
+            notificar("Não foi possível identificar o registro.", "warning");
+            return;
+        }
+
+        if (!formulario.checkValidity()) {
+            formulario.classList.add("was-validated");
+            formulario.reportValidity();
+            return;
+        }
+
+        try {
+            const dados = {};
+            const registroOriginal = registros.find(
+                r => String(r.id) === String(id)
+            );
+
+            if (!registroOriginal) {
+                throw new Error("Registro não encontrado na lista carregada.");
+            }
+
+            /*
+             * Só altera os campos que existem no formulário de edição.
+             * Campos não exibidos permanecem intactos no banco.
+             */
+            Object.entries(CAMPOS_EDICAO).forEach(([campo, idCampo]) => {
+                const elemento = $(idCampo);
+                if (!elemento) return;
+
+                const valor = normalizarTexto(elemento.value);
+
+                if (campo === "valor_titulo") {
+                    dados[campo] = valorNumerico(valor);
+                } else if (
+                    campo === "data_apresentacao" ||
+                    campo === "data_vencimento"
+                ) {
+                    dados[campo] = converterDataISO(valor);
+                } else {
+                    dados[campo] = valor || null;
+                }
+            });
+
+            validarRegistro({
+                ...registroOriginal,
+                ...dados
+            });
+
+            // Ajuste 08/12/2026 (D9): valida a correção da categoria
+            // antes de gravar, para não deixar a edição salva e a
+            // correção perdida.
+            const novaCategoria = $("corrigir-categoria")?.value || "";
+            const motivoCorrecao = normalizarTexto($("corrigir-motivo")?.value);
+
+            if (novaCategoria && novaCategoria !== registroOriginal.categoria && !motivoCorrecao) {
+                throw new Error("Informe o motivo da correção da categoria.");
+            }
+
+            const { error } = await supabase
+                .from(TABELA)
+                .update(dados)
+                .eq("id", id);
+
+            if (error) throw error;
+
+            if (novaCategoria && novaCategoria !== registroOriginal.categoria) {
+                await corrigirCategoria(
+                    id,
+                    registroOriginal.categoria,
+                    novaCategoria,
+                    motivoCorrecao
+                );
+            }
+
+            fecharModal("modal-editar-intimacao");
+            formulario.classList.remove("was-validated");
+
+            notificar("Registro atualizado.", "success");
+            await carregarRegistros();
+        } catch (erro) {
+            console.error(erro);
+            notificar(
+                "Não foi possível editar: " + erroLegivel(erro),
+                "danger"
+            );
+        }
+    }
+
+    /* =====================================================
+       EXCLUSÃO
+       ===================================================== */
+
+    function prepararExclusao(id) {
+        if (!exigirAcesso()) return;
+
+        registroParaExcluir = registros.find(
+            r => String(r.id) === String(id)
+        );
+
+        if (!registroParaExcluir) {
+            notificar("Registro não encontrado.", "warning");
+            return;
+        }
+
+        if ($("excluir-id")) {
+            $("excluir-id").value = registroParaExcluir.id;
+        }
+
+        // Ajuste 08/12/2026 (D6): só dá para excluir intimação
+        // pendente e sem intimador — é a mesma trava da função
+        // excluir_intimacao no banco.
+        if (registroParaExcluir.situacao !== "pendente" || registroParaExcluir.intimador_id) {
+            notificar(
+                "Só é possível excluir intimação pendente e sem intimador " +
+                `(situação atual: ${registroParaExcluir.situacao || "—"}).`,
+                "warning"
+            );
+            return;
+        }
+
+        if ($("motivo-exclusao")) $("motivo-exclusao").value = "";
+
+        abrirModal("modal-excluir-intimacao");
+    }
+
+    async function confirmarExclusao() {
+        if (!exigirAcesso()) return;
+
+        const id = $("excluir-id")?.value || registroParaExcluir?.id;
+        if (!id) return;
+
+        const motivo = normalizarTexto($("motivo-exclusao")?.value);
+
+        if (!motivo) {
+            notificar("Informe o motivo da exclusão.", "warning");
+            return;
+        }
+
+        try {
+            // Etapa 1 (D10): marca como excluído — não apaga. A
+            // exclusão definitiva é a etapa 2, na seção
+            // "Exclusões pendentes", depois da exportação para o
+            // banco externo.
+            const { error } = await supabase
+                .from(TABELA)
+                .update({
+                    excluido_por: usuarioAtual.id,
+                    excluido_em: new Date().toISOString()
+                })
+                .eq("id", id);
+
+            if (error) throw error;
+
+            const { error: erroAuditoria } = await supabase.rpc("registrar_auditoria", {
+                p_tipo_evento: "exclusao_marcada",
+                p_entidade_tipo: "intimacao",
+                p_entidade_id: String(id),
+                p_dados: { motivo },
+                p_detalhe: `Intimação marcada para exclusão. Motivo: ${motivo}`
+            });
+
+            if (erroAuditoria) throw erroAuditoria;
+
+            fecharModal("modal-excluir-intimacao");
+            registroParaExcluir = null;
+
+            if ($("motivo-exclusao")) $("motivo-exclusao").value = "";
+
+            notificar(
+                "Registro marcado para exclusão. A exclusão definitiva " +
+                "acontece na seção \"Exclusões pendentes\", depois da " +
+                "exportação para o banco externo.",
+                "success"
+            );
+
+            await carregarRegistros();
+        } catch (erro) {
+            console.error(erro);
+            notificar(
+                "Não foi possível marcar para exclusão: " + erroLegivel(erro),
+                "danger"
+            );
+        }
+    }
+
+    /* =====================================================
+       EXCLUSÕES PENDENTES — ETAPA 2 (D6 + D10)
+       A exclusão definitiva usa a função excluir_intimacao,
+       que apaga de verdade e preserva o registro completo na
+       auditoria antes de apagar.
+       ===================================================== */
+
+    function renderizarExclusoesPendentes() {
+        const corpo = $("lista-exclusoes-pendentes");
+        if (!corpo) return;
+
+        if (!registrosExcluidos.length) {
+            corpo.innerHTML =
+                '<tr><td colspan="5" class="text-center text-secondary py-3">' +
+                "Nenhuma exclusão pendente.</td></tr>";
+            return;
+        }
+
+        corpo.innerHTML = registrosExcluidos.map(registro => `
+            <tr>
+                <td>${escapar(registro.id)}</td>
+                <td>${escapar(registro.protocolo || "—")}</td>
+                <td>${escapar(registro.devedor || "—")}</td>
+                <td>${escapar(registro.excluido_em
+                    ? new Date(registro.excluido_em).toLocaleString("pt-BR")
+                    : "—")}</td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            data-acao-exclusao="excluir-definitivo"
+                            data-id="${escapar(registro.id)}"
+                            title="Excluir de verdade (confirme que já exportou)">
+                            Excluir de verdade
+                        </button>
+                        <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            data-acao-exclusao="restaurar"
+                            data-id="${escapar(registro.id)}"
+                            title="Desfazer a marcação de exclusão">
+                            Restaurar
+                        </button>
+                    </div>
+                </td>
+            </tr>`).join("");
+    }
+
+    async function confirmarExclusaoDefinitiva(id) {
+        if (!exigirAcesso()) return;
+
+        const registro = registrosExcluidos.find(
+            r => String(r.id) === String(id)
+        );
+
+        if (!registro) {
+            notificar("Registro não encontrado.", "warning");
+            return;
+        }
+
+        if (!window.confirm(
+            "Confirma que os dados desta intimação já foram exportados " +
+            "para o banco externo? A exclusão definitiva apaga o registro."
+        )) return;
+
+        try {
+            // O motivo foi registrado na etapa 1 (auditoria
+            // "exclusao_marcada"); recupera de lá para a função.
+            let motivo = "";
+
+            const { data: eventos } = await supabase
+                .from(TABELA_HISTORICO)
+                .select("dados_relevantes")
+                .eq("entidade_tipo", "intimacao")
+                .eq("entidade_id", String(id))
+                .eq("tipo_evento", "exclusao_marcada")
+                .order("ocorrido_em", { ascending: false })
+                .limit(1);
+
+            motivo = eventos?.[0]?.dados_relevantes?.motivo || "";
+
+            if (!motivo) {
+                motivo = window.prompt("Informe o motivo da exclusão definitiva:") || "";
+            }
+
+            if (!normalizarTexto(motivo)) {
+                notificar("O motivo da exclusão é obrigatório.", "warning");
+                return;
+            }
+
+            const { error } = await supabase.rpc("excluir_intimacao", {
+                p_intimacao_id: Number(id),
+                p_motivo: motivo
+            });
+
+            if (error) throw error;
+
+            notificar("Registro excluído de verdade.", "success");
+            await carregarRegistros();
+        } catch (erro) {
+            console.error(erro);
+            notificar(
+                "Não foi possível excluir de verdade: " + erroLegivel(erro),
+                "danger"
+            );
+        }
+    }
+
+    async function restaurarExclusao(id) {
+        if (!exigirAcesso()) return;
+
+        try {
+            const { error } = await supabase
+                .from(TABELA)
+                .update({ excluido_por: null, excluido_em: null })
+                .eq("id", id);
+
+            if (error) throw error;
+
+            notificar("Marcação de exclusão desfeita.", "success");
+            await carregarRegistros();
+        } catch (erro) {
+            console.error(erro);
+            notificar(
+                "Não foi possível restaurar: " + erroLegivel(erro),
+                "danger"
+            );
+        }
+    }
+
+    /* =====================================================
+       HISTÓRICO
+       ===================================================== */
+
+    async function consultarHistorico(id) {
+        if (!exigirAcesso()) return;
+
+        if ($("historico-identificador")) {
+            $("historico-identificador").textContent = `Registro #${id}`;
+        }
+
+        const conteudo = $("historico-conteudo");
+
+        if (conteudo) {
+            conteudo.textContent = "Consultando histórico...";
+        }
+
+        abrirModal("modal-historico-intimacao");
+
+        try {
+            // Ajuste 08/12/2026 (I3.5): o histórico agora é
+            // auditoria_eventos (tipo_evento, entidade_tipo,
+            // entidade_id, usuario_id, dados_relevantes, detalhe,
+            // ocorrido_em).
+            const { data, error } = await supabase
+                .from(TABELA_HISTORICO)
+                .select("*")
+                .eq("entidade_tipo", "intimacao")
+                .eq("entidade_id", String(id))
+                .order("ocorrido_em", { ascending: false });
+
+            if (error) throw error;
+            if (!conteudo) return;
+
+            if (!data?.length) {
+                conteudo.textContent =
+                    "Nenhum evento de histórico encontrado.";
+                return;
+            }
+
+            conteudo.innerHTML = data.map(item => `
+                <div class="historico-evento mb-3">
+                    <div class="fw-semibold">
+                        ${escapar(item.tipo_evento || "Evento")}
+                    </div>
+                    <div class="small text-secondary">
+                        ${escapar(item.ocorrido_em
+                            ? new Date(item.ocorrido_em).toLocaleString("pt-BR")
+                            : "Data não informada")}
+                    </div>
+                    ${item.detalhe ? `
+                        <div class="small mt-2">
+                            ${escapar(item.detalhe)}
+                        </div>` : ""}
+                    <div class="small mt-2">
+                        <strong>Usuário:</strong>
+                        ${escapar(item.usuario_id || "Não informado")}
+                    </div>
+                    ${item.dados_relevantes ? `
+                        <details class="mt-2">
+                            <summary>Dados do evento</summary>
+                            <pre class="small text-wrap">${escapar(
+                                JSON.stringify(item.dados_relevantes, null, 2)
+                            )}</pre>
+                        </details>` : ""}
+                </div>
+            `).join("");
+        } catch (erro) {
+            console.error(erro);
+
+            if (conteudo) {
+                conteudo.textContent =
+                    "Não foi possível consultar o histórico: " +
+                    erroLegivel(erro);
+            }
+
+            notificar(
+                "Falha na consulta do histórico: " + erroLegivel(erro),
+                "danger"
+            );
+        }
+    }
+
+    /* =====================================================
+       IMPORTAÇÃO CSV E JSON
+       ===================================================== */
+
+    function normalizarCabecalho(texto) {
+        return String(texto ?? "")
+            .replace(/^\uFEFF/, "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "");
+    }
+
+    // Ajuste 08/12/2026 (I3.4): sem "categoria" — ela é calculada na
+    // importação. Campos novos: documento do apresentante, flag de
+    // apresentante ausente, número da CDA e nº do estabelecimento.
+    const ALIASES_IMPORTACAO = {
+        cartorio: ["cartorio", "cartorioresponsavel"],
+        protocolo: ["protocolo", "numeroprotocolo"],
+        referencia: ["referencia", "referenciaexterna"],
+        devedor: ["devedor", "nome", "nomedevedor", "razaosocial"],
+        cpf_cnpj: ["cpfcnpj", "cpf", "cnpj", "documento"],
+        logradouro: ["logradouro", "endereco", "rua"],
+        numero: ["numero", "numerodoendereco"],
+        complemento: ["complemento"],
+        bairro: ["bairro"],
+        cep: ["cep"],
+        cidade: ["cidade", "municipio"],
+        uf: ["uf", "estado"],
+        apresentante: ["apresentante"],
+        apresentante_documento: ["apresentantedocumento", "documentoapresentante", "cpfcnpjapresentante"],
+        apresentante_ausente: ["apresentanteausente", "semapresentante"],
+        numero_cda: ["numerocda", "cda"],
+        numero_estabelecimento: ["numeroestabelecimento", "estabelecimento"],
+        tipo_titulo: ["tipotitulo", "titulo", "tipodedocumento"],
+        data_apresentacao: ["dataapresentacao", "apresentacao"],
+        data_vencimento: ["datavencimento", "vencimento"],
+        valor_titulo: ["valortitulo", "valor"],
+        observacoes: ["observacoes", "observacao", "notas"]
+    };
+
+    function converterLinhaImportacao(linha) {
+        const resultado = {};
+
+        Object.entries(linha).forEach(([chaveOriginal, valor]) => {
+            const chave = normalizarCabecalho(chaveOriginal);
+
+            for (const [campo, aliases] of Object.entries(ALIASES_IMPORTACAO)) {
+                if (
+                    chave === normalizarCabecalho(campo) ||
+                    aliases.includes(chave)
+                ) {
+                    resultado[campo] = valor;
+                    break;
+                }
+            }
+        });
+
+        return resultado;
+    }
+
+    function lerCSV(texto) {
+        texto = texto.replace(/^\uFEFF/, "");
+
+        const primeiraLinha = texto.split(/\r?\n/, 1)[0] || "";
+        const delimitador =
+            (primeiraLinha.match(/;/g) || []).length >
+            (primeiraLinha.match(/,/g) || []).length
+                ? ";"
+                : ",";
+
+        const linhas = [];
+        let linha = [];
+        let campo = "";
+        let aspas = false;
+
+        for (let i = 0; i < texto.length; i++) {
+            const c = texto[i];
+            const proximo = texto[i + 1];
+
+            if (c === '"' && aspas && proximo === '"') {
+                campo += '"';
+                i++;
+            } else if (c === '"') {
+                aspas = !aspas;
+            } else if (c === delimitador && !aspas) {
+                linha.push(campo.trim());
+                campo = "";
+            } else if ((c === "\n" || c === "\r") && !aspas) {
+                if (c === "\r" && proximo === "\n") i++;
+
+                linha.push(campo.trim());
+
+                if (linha.some(v => v !== "")) linhas.push(linha);
+
+                linha = [];
+                campo = "";
+            } else {
+                campo += c;
+            }
+        }
+
+        linha.push(campo.trim());
+        if (linha.some(v => v !== "")) linhas.push(linha);
+
+        if (linhas.length < 2) {
+            throw new Error(
+                "O CSV precisa conter cabeçalhos e registros."
+            );
+        }
+
+        const cabecalhos = linhas[0];
+
+        return linhas.slice(1).map(valores => {
+            const objeto = {};
+
+            cabecalhos.forEach((cabecalho, indice) => {
+                objeto[cabecalho] = valores[indice] ?? "";
+            });
+
+            return objeto;
+        });
+    }
+
+    function prepararRegistroImportado(linha) {
+        const convertido = converterLinhaImportacao(linha);
+        const registro = {};
+
+        CAMPOS.forEach(campo => {
+            const valor = normalizarTexto(convertido[campo]);
+
+            if (campo === "cartorio") {
+                const codigo = normalizarCabecalho(valor);
+
+                // Ajuste 08/12/2026: cartório único. Só os códigos do 2º
+                // Tabelionato resolvem para o nome real; qualquer outro
+                // valor segue como veio e é recusado pelo importar_lote
+                // ("Cartório inválido") — não remapeamos outro cartório.
+                if ([
+                    "2", "cartorio2", "segundo", "2tabelionato",
+                    "2tabelionatodeprotestosdeportoalegre"
+                ].includes(codigo)) {
+                    registro[campo] = "2º Tabelionato de Protestos de Porto Alegre";
+                } else {
+                    registro[campo] = valor || null;
+                }
+            } else if (campo === "valor_titulo") {
+                registro[campo] = valorNumerico(valor);
+            } else if (
+                campo === "data_apresentacao" ||
+                campo === "data_vencimento"
+            ) {
+                registro[campo] = converterDataISO(valor);
+            } else {
+                registro[campo] = valor || null;
+            }
+        });
+
+        // Campos que não são colunas de intimacoes, mas parâmetros do
+        // importar_lote: o nome do apresentante vai em "apresentante",
+        // o documento em "apresentante_documento", a ausência
+        // confirmada em "apresentante_ausente", e os números de CDA e
+        // de estabelecimento nos campos próprios.
+        if (normalizarTexto(convertido.apresentante)) {
+            registro.apresentante = normalizarTexto(convertido.apresentante);
+        }
+
+        const documentoImportado = somenteDigitos(convertido.apresentante_documento);
+        if (documentoImportado) {
+            registro.apresentante_documento = documentoImportado;
+        }
+
+        const ausenteImportado = String(convertido.apresentante_ausente ?? "")
+            .trim().toLowerCase();
+        if (["sim", "true", "1", "x"].includes(ausenteImportado)) {
+            registro.apresentante_ausente = true;
+        }
+
+        if (normalizarTexto(convertido.numero_cda)) {
+            registro.numero_cda = normalizarTexto(convertido.numero_cda);
+        }
+
+        if (normalizarTexto(convertido.numero_estabelecimento)) {
+            registro.numero_estabelecimento =
+                normalizarTexto(convertido.numero_estabelecimento);
+        }
+
+        return registro;
+    }
+
+    function chaveDuplicidade(registro) {
+        return [
+            registro.cartorio || "",
+            normalizarTexto(registro.protocolo)
+                .toLocaleLowerCase("pt-BR")
+        ].join("::");
+    }
+
+    // Ajuste 08/12/2026: leitura direta do arquivo .261 (FEBRABAN, 600
+    // bytes por registro). Calibrado no arquivo REAL (CD291007.261) —
+    // o arquivo anonimizado usado na reconstrução tinha os campos
+    // deslocados e o leitor calibrado nele não achava nenhum título
+    // no arquivo real. Só a ficha do 1º devedor (posição 296 = "1",
+    // marcador "A1") vira título; o apresentante do lote é o
+    // Município de Porto Alegre (id 4, "a confirmar" — D13, opção A)
+    // e vai no p_apresentante_lote_id da confirmação, não no registro.
+    // O protocolo é lido em 450-460 para reproduzir o valor já
+    // gravado no banco pela importação via script.
+    function ddmmaaaaParaISO(valor) {
+        const texto = String(valor ?? "").trim();
+        if (texto.length !== 8 || !/^\d{8}$/.test(texto)) return null;
+
+        const dia = Number(texto.slice(0, 2));
+        const mes = Number(texto.slice(2, 4));
+        const ano = Number(texto.slice(4, 8));
+
+        if (dia < 1 || dia > 31 || mes < 1 || mes > 12) return null;
+
+        return `${ano}-${String(mes).padStart(2, "0")}-` +
+            `${String(dia).padStart(2, "0")}`;
+    }
+
+    function normalizarCDA(texto) {
+        const limpo = String(texto ?? "").replace(/\s+/g, " ").trim();
+        const partes = limpo.match(/^CDA(\d{4})(\d+\/\d{4})$/);
+        return partes ? `CDA${partes[1]} ${partes[2]}` : limpo;
+    }
+
+    function ler261(texto) {
+        const registros = [];
+
+        texto.split(/\r?\n/).forEach((rec, indice) => {
+            if (!rec || rec[0] !== "1") return;
+            if (rec[296] !== "1") return;
+
+            const protocolo = rec.slice(450, 460).trim();
+            if (!protocolo) return;
+
+            const valorTexto = rec.slice(246, 260).trim();
+            if (!/^\d+$/.test(valorTexto)) return;
+
+            const devedor = rec.slice(297, 342)
+                .replace(/\s+/g, " ").trim();
+            if (!devedor) return;
+
+            let cpf = null;
+            let tipo = null;
+            for (const pos of [342, 343, 344]) {
+                const trecho = rec.slice(pos, pos + 3);
+                if (trecho === "001" || trecho === "002") {
+                    tipo = trecho;
+                    break;
+                }
+            }
+            const doc = rec.slice(345, 359).replace(/\D/g, "");
+            if (tipo === "001" && doc.length === 14) {
+                cpf = doc;
+            } else if (tipo === "002" && doc.length === 14) {
+                cpf = doc.slice(-11);
+                if (cpf.length !== 11) cpf = null;
+            }
+
+            const frag = rec.slice(370, 415).replace(/X/g, "")
+                .replace(/\s+/g, " ").trim();
+
+            registros.push({
+                cartorio: "2º Tabelionato de Protestos de Porto Alegre",
+                protocolo,
+                devedor,
+                cpf_cnpj: cpf,
+                logradouro: null,
+                numero: null,
+                complemento: null,
+                bairro: rec.slice(487, 508).trim()
+                    .replace(/0+$/, "").trim() || null,
+                cep: null,
+                cidade: rec.slice(423, 435).trim() || "PORTO ALEGRE",
+                uf: rec.slice(443, 445).trim() || "RS",
+                apresentante: "Município de Porto Alegre",
+                apresentante_documento: null,
+                apresentante_ausente: false,
+                tipo_titulo: "CDA",
+                referencia: rec.slice(200, 209).trim() || null,
+                data_apresentacao: ddmmaaaaParaISO(rec.slice(227, 235)),
+                data_vencimento: ddmmaaaaParaISO(rec.slice(235, 243)),
+                valor_titulo: Number(valorTexto) / 100,
+                observacoes: frag
+                    ? `Endereço parcial no arquivo: ${frag}.`
+                    : null,
+                numero_cda: normalizarCDA(rec.slice(213, 226)) || null,
+                numero_estabelecimento: null,
+                linha_numero: indice + 1
+            });
+        });
+
+        if (!registros.length) {
+            throw new Error(
+                "O arquivo .261 não contém títulos válidos (1º devedor)."
+            );
+        }
+
+        return registros;
+    }
+
+    async function analisarArquivo() {
+        if (!exigirAcesso()) return;
+
+        const arquivo = $("arquivo-importacao")?.files?.[0];
+
+        if (!arquivo) {
+            notificar("Selecione um arquivo CSV, JSON ou .261.", "warning");
+            return;
+        }
+
+        if (arquivo.size > 10 * 1024 * 1024) {
+            notificar("O arquivo ultrapassa o limite de 10 MB.", "warning");
+            return;
+        }
+
+        try {
+            const texto = await arquivo.text();
+            const extensao = arquivo.name.split(".").pop().toLowerCase();
+
+            let linhas;
+
+            if (extensao === "json") {
+                const json = JSON.parse(texto);
+                linhas = Array.isArray(json)
+                    ? json
+                    : json.registros ?? json.intimacoes ?? json.data;
+            } else if (extensao === "csv") {
+                linhas = lerCSV(texto);
+            } else if (extensao === "261") {
+                linhas = ler261(texto);
+            } else {
+                throw new Error("Formato não suportado. Use CSV, JSON ou .261.");
+            }
+
+            if (!Array.isArray(linhas) || !linhas.length) {
+                throw new Error("O arquivo não contém registros válidos.");
+            }
+
+            if (linhas.length > 10000) {
+                throw new Error("O limite é de 10.000 registros por arquivo.");
+            }
+
+            const vistos = new Set();
+            const existentes = new Set(
+                registros.filter(r => r.protocolo).map(chaveDuplicidade)
+            );
+
+            registrosImportacao = linhas.map((linha, indice) => {
+                let dados;
+                let erro = "";
+
+                try {
+                    // Registros .261 já saem do ler261() no formato
+                    // interno; CSV/JSON passam pelo preparo normal.
+                    dados = extensao === "261"
+                        ? linha
+                        : prepararRegistroImportado(linha);
+                    validarRegistro(dados);
+
+                    const chave = chaveDuplicidade(dados);
+
+                    if (vistos.has(chave)) {
+                        throw new Error("Duplicado dentro do arquivo.");
+                    }
+
+                    if (existentes.has(chave)) {
+                        throw new Error("Protocolo já existe no banco.");
+                    }
+
+                    vistos.add(chave);
+                } catch (ex) {
+                    erro = erroLegivel(ex);
+                    dados = dados || {};
+                }
+
+                return {
+                    linha: indice + 2,
+                    dados,
+                    erro
+                };
+            });
+
+            renderizarPreviaImportacao();
+
+            const validos = registrosImportacao.filter(r => !r.erro).length;
+            const invalidos = registrosImportacao.length - validos;
+
+            if ($("importacao-total")) {
+                $("importacao-total").textContent = registrosImportacao.length;
+            }
+
+            if ($("importacao-validos")) {
+                $("importacao-validos").textContent = validos;
+            }
+
+            if ($("importacao-invalidos")) {
+                $("importacao-invalidos").textContent = invalidos;
+            }
+
+            if ($("importacao-duplicados")) {
+                $("importacao-duplicados").textContent =
+                    registrosImportacao.filter(r =>
+                        /duplicado|já existe/i.test(r.erro)
+                    ).length;
+            }
+
+            $("resultado-importacao")?.classList.remove("d-none");
+
+            if ($("btn-confirmar-importacao")) {
+                $("btn-confirmar-importacao").disabled = validos === 0;
+            }
+
+            notificar(
+                `Arquivo analisado: ${validos} válido(s), ${invalidos} com problemas.`,
+                invalidos ? "warning" : "success"
+            );
+
+            // Ajuste 08/12/2026: arquivo .261 entra direto no banco
+            // após a análise, sem botão de confirmação — os
+            // duplicados já são descartados pelo importar_lote.
+            // CSV/JSON mantêm a confirmação manual.
+            if (extensao === "261" && validos > 0) {
+                await confirmarImportacao(true);
+            }
+        } catch (erro) {
+            console.error(erro);
+            notificar(
+                "Falha ao analisar o arquivo: " + erroLegivel(erro),
+                "danger"
+            );
+        }
+    }
+
+    function renderizarPreviaImportacao() {
+        const corpo = $("tabela-previa-importacao");
+        if (!corpo) return;
+
+        corpo.innerHTML = registrosImportacao.map(item => `
+            <tr class="${item.erro ? "table-danger" : ""}">
+                <td>${item.linha}</td>
+                <td>${escapar(item.dados.devedor || "—")}</td>
+                <td>${escapar(item.dados.protocolo || "—")}</td>
+                <td>${escapar(nomeCartorio(item.dados.cartorio))}</td>
+                <td>${item.erro
+                    ? `<span class="text-danger">${escapar(item.erro)}</span>`
+                    : '<span class="text-success">Válido</span>'}</td>
+            </tr>
+        `).join("");
+    }
+
+    async function confirmarImportacao(direto = false) {
+        if (!exigirAcesso()) return;
+
+        const botao = $("btn-confirmar-importacao");
+        const validos = registrosImportacao.filter(r => !r.erro);
+
+        if (!validos.length) {
+            notificar("Não há registros válidos para importar.", "warning");
+            return;
+        }
+
+        // Importação direta (.261, após a análise) não pergunta;
+        // CSV/JSON mantêm a confirmação manual.
+        if (!direto && !confirm(`Confirmar a importação de ${validos.length} registro(s)?`)) {
+            return;
+        }
+
+        if (botao) botao.disabled = true;
+
+        try {
+            // Ajuste 08/12/2026 (I3.4): a importação não insere direto
+            // na tabela. A função importar_lote normaliza, deduplica
+            // por (cartorio, protocolo), resolve apresentante/espécie,
+            // classifica cada título e grava importacoes/importacao_itens.
+            // Arquivo .261: apresentante do lote = Município de Porto
+            // Alegre (id 4, "a confirmar" — D13, opção A), sem o qual os
+            // títulos não classificariam como GC.
+            const arquivo = $("arquivo-importacao")?.files?.[0];
+            const formato = (arquivo?.name.split(".").pop() || "")
+                .toLowerCase();
+            const origem = formato === "csv" ? "csv"
+                : formato === "json" ? "json"
+                : formato === "261" ? "febran_261" : "outra";
+
+            const registros = validos.map(item => item.dados);
+
+            const { data, error } = await supabase.rpc("importar_lote", {
+                p_registros: registros,
+                p_nome_arquivo: arquivo?.name || null,
+                // O formato gravado no banco usa o código FEBRABAN
+                // ("febran_261"); "261" é só a extensão do arquivo.
+                p_formato: formato === "261" ? "febran_261" : formato,
+                p_origem: origem,
+                p_apresentante_lote_id: formato === "261" ? 4 : null
+            });
+
+            if (error) throw error;
+
+            const resumo = data || {};
+
+            notificar(
+                `Importação concluída: ${resumo.inseridos ?? 0} inserido(s), ` +
+                `${resumo.duplicados ?? 0} duplicado(s), ` +
+                `${resumo.rejeitados ?? 0} rejeitado(s), ` +
+                `${resumo.nao_classificados ?? 0} sem classificação. ` +
+                `Status do lote: ${resumo.status || "—"}.`,
+                resumo.status === "concluida" ? "success" : "warning"
+            );
+
+            if ($("importacao-total")) {
+                $("importacao-total").textContent = resumo.recebidos ?? registros.length;
+            }
+
+            if ($("importacao-validos")) {
+                $("importacao-validos").textContent = resumo.inseridos ?? 0;
+            }
+
+            if ($("importacao-invalidos")) {
+                $("importacao-invalidos").textContent = resumo.rejeitados ?? 0;
+            }
+
+            if ($("importacao-duplicados")) {
+                $("importacao-duplicados").textContent = resumo.duplicados ?? 0;
+            }
+
+            registrosImportacao = [];
+
+            if ($("arquivo-importacao")) {
+                $("arquivo-importacao").value = "";
+            }
+
+            $("resultado-importacao")?.classList.add("d-none");
+
+            await carregarRegistros();
+        } catch (erro) {
+            console.error(erro);
+            notificar(
+                "Falha na importação: " + erroLegivel(erro),
+                "danger"
+            );
+        } finally {
+            if (botao) {
+                botao.disabled =
+                    !registrosImportacao.some(r => !r.erro);
+            }
+        }
+    }
+
+    /* =====================================================
+       MODELOS E EXPORTAÇÃO
+       ===================================================== */
+
+    function baixarArquivo(nome, conteudo, tipo) {
+        const blob = new Blob([conteudo], { type: tipo });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = nome;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function baixarModeloCSV() {
+        // Ajuste 08/12/2026 (I3.9): sem "categoria" (é calculada);
+        // tipo_titulo com código de 3 letras; campos novos do
+        // apresentante, da CDA e do estabelecimento.
+        const exemplo = {
+            cartorio: "2º Tabelionato de Protestos de Porto Alegre",
+            protocolo: "EXEMPLO-001",
+            referencia: "REF-001",
+            devedor: "Nome do devedor",
+            cpf_cnpj: "",
+            logradouro: "Rua Exemplo",
+            numero: "100",
+            complemento: "",
+            bairro: "Centro",
+            cep: "90000000",
+            cidade: "Porto Alegre",
+            uf: "RS",
+            apresentante: "",
+            apresentante_documento: "",
+            apresentante_ausente: "",
+            numero_cda: "",
+            numero_estabelecimento: "",
+            tipo_titulo: "DMI",
+            data_apresentacao: "2026-10-27",
+            data_vencimento: "2026-11-27",
+            valor_titulo: "150,00",
+            observacoes: ""
+        };
+
+        const delimitar = valor =>
+            `"${String(valor ?? "").replace(/"/g, '""')}"`;
+
+        baixarArquivo(
+            "modelo-intimacoes.csv",
+            "\uFEFF" +
+            CAMPOS_MODELO.map(delimitar).join(";") + "\r\n" +
+            CAMPOS_MODELO.map(campo => delimitar(exemplo[campo])).join(";"),
+            "text/csv;charset=utf-8"
+        );
+    }
+
+    function baixarModeloJSON() {
+        const exemplo = {};
+
+        CAMPOS_MODELO.forEach(campo => {
+            exemplo[campo] = null;
+        });
+
+        exemplo.cartorio = "2º Tabelionato de Protestos de Porto Alegre";
+        exemplo.protocolo = "EXEMPLO-001";
+        exemplo.devedor = "Nome do devedor";
+        exemplo.cidade = "Porto Alegre";
+        exemplo.uf = "RS";
+        exemplo.tipo_titulo = "DMI";
+        exemplo.apresentante_ausente = false;
+        exemplo.valor_titulo = 150;
+
+        baixarArquivo(
+            "modelo-intimacoes.json",
+            JSON.stringify([exemplo], null, 2),
+            "application/json;charset=utf-8"
+        );
+    }
+
+    function exportarJSON() {
+        if (!exigirAcesso()) return;
+
+        baixarArquivo(
+            "intimacoes-atonexo.json",
+            JSON.stringify(registros, null, 2),
+            "application/json;charset=utf-8"
+        );
+
+        notificar("Exportação JSON concluída.", "success");
+    }
+
+    function exportarCSV() {
+        if (!exigirAcesso()) return;
+
+        const delimitar = valor =>
+            `"${String(valor ?? "").replace(/"/g, '""')}"`;
+
+        const linhas = [
+            CAMPOS.map(delimitar).join(";"),
+            ...registros.map(registro =>
+                CAMPOS.map(campo => delimitar(registro[campo])).join(";")
+            )
+        ];
+
+        baixarArquivo(
+            "intimacoes-atonexo.csv",
+            "\uFEFF" + linhas.join("\r\n"),
+            "text/csv;charset=utf-8"
+        );
+
+        notificar("Exportação CSV concluída.", "success");
+    }
+
+    /* =====================================================
+       EXCLUSÃO EM MASSA COM SEGURANÇA
+       (exportação antes da exclusão)
+       ===================================================== */
+
+    function atualizarBotaoExcluirEmMassa() {
+        const botao = $("btn-excluir-em-massa");
+        if (!botao) return;
+        botao.disabled =
+            document.querySelectorAll(".checkbox-intimacao:checked").length === 0;
+    }
+
+    async function excluirIntimacoesEmMassa() {
+        if (!exigirAcesso()) return;
+
+        const ids = [...document.querySelectorAll(".checkbox-intimacao:checked")]
+            .map(c => Number(c.value));
+        if (!ids.length) return;
+
+        // 1) Exporta o relatório completo ANTES de excluir. Se a
+        // busca ou o download falhar, aborta e nada é excluído.
+        // Ajuste 08/12/2026: busca em lotes de 500 — um único ".in"
+        // com milhares de ids estoura o tamanho da URL.
+        try {
+            const registrosExportar = [];
+            for (let i = 0; i < ids.length; i += 500) {
+                const { data, error } = await supabase
+                    .from("intimacoes")
+                    .select("*")
+                    .in("id", ids.slice(i, i + 500));
+                if (error) throw error;
+                registrosExportar.push(...(data || []));
+            }
+            if (!registrosExportar.length) {
+                throw new Error("Nenhuma intimação encontrada para exportar.");
+            }
+            const hoje = new Date().toISOString().slice(0, 10);
+            baixarArquivo(
+                `atonexo-exclusao-em-massa-${hoje}.json`,
+                JSON.stringify({
+                    tipo: "exclusao_em_massa",
+                    gerado_em: new Date().toISOString(),
+                    gerado_por: usuarioAtual?.email || usuarioAtual?.id || null,
+                    total_selecionado: ids.length,
+                    registros: registrosExportar
+                }, null, 2),
+                "application/json;charset=utf-8"
+            );
+        } catch (erro) {
+            notificar(
+                "Exportação do relatório falhou — nada foi excluído: " +
+                erroLegivel(erro),
+                "danger"
+            );
+            return;
+        }
+
+        // 2) Motivo obrigatório.
+        const motivo = prompt(
+            `Excluir em massa ${ids.length} intimação(ões)? O relatório ` +
+            `com os dados completos já foi baixado. Informe o motivo ` +
+            `(obrigatório):`
+        );
+        if (motivo === null) return;
+        if (!motivo.trim()) {
+            notificar("O motivo da exclusão é obrigatório.", "warning");
+            return;
+        }
+
+        // 3) Confirmação final, com a quantidade e o aviso de que a
+        // exclusão é definitiva e que o relatório já foi baixado.
+        if (!confirm(
+            `Confirma a exclusão DEFINITIVA de ${ids.length} ` +
+            `intimação(ões)? O relatório já foi baixado, mas os dados ` +
+            `serão apagados do banco de dados.`
+        )) return;
+
+        // 4) RPC em massa (TI ou administrador): exclui tudo de uma
+        // vez no banco, só pendente e sem atribuição ativa, com
+        // auditoria antes de apagar. Ajuste 08/12/2026: se a chamada
+        // em massa falhar na rede (ex.: "Failed to fetch" no
+        // celular), tenta de novo uma vez e, persistindo, apaga uma
+        // a uma pela função individual excluir_intimacao (que já
+        // funciona), em lotes paralelos de 100, mostrando o progresso.
+        // 100 é o teto seguro: 1000 ao mesmo tempo estouraria o limite
+        // de conexões do navegador e do banco, e as chamadas começariam
+        // a falhar.
+        let excluidas = 0;
+        let falhas = [];
+        let usouReserva = false;
+        try {
+            const r1 = await supabase.rpc(
+                "excluir_intimacoes_em_massa",
+                { p_intimacao_ids: ids, p_motivo: motivo.trim() }
+            );
+            if (r1.error) throw r1.error;
+            excluidas = r1.data?.total_excluidas ?? 0;
+            falhas = r1.data?.falhas || [];
+        } catch (erro1) {
+            try {
+                await new Promise(r => setTimeout(r, 2000));
+                const r2 = await supabase.rpc(
+                    "excluir_intimacoes_em_massa",
+                    { p_intimacao_ids: ids, p_motivo: motivo.trim() }
+                );
+                if (r2.error) throw r2.error;
+                excluidas = r2.data?.total_excluidas ?? 0;
+                falhas = r2.data?.falhas || [];
+            } catch (erro2) {
+                usouReserva = true;
+                notificar(
+                    "A exclusão em massa falhou na rede — apagando uma a uma, aguarde...",
+                    "warning"
+                );
+                const LOTE = 100;
+                for (let i = 0; i < ids.length; i += LOTE) {
+                    const lote = ids.slice(i, i + LOTE);
+                    const resultados = await Promise.all(lote.map(async (id) => {
+                        try {
+                            const { error } = await supabase.rpc(
+                                "excluir_intimacao",
+                                { p_intimacao_id: id, p_motivo: motivo.trim() }
+                            );
+                            return { id, erro: error ? error.message : null };
+                        } catch (e) {
+                            return { id, erro: erroLegivel(e) };
+                        }
+                    }));
+                    for (const r of resultados) {
+                        if (r.erro) falhas.push({ id: r.id, erro: r.erro });
+                        else excluidas++;
+                    }
+                    notificar(
+                        `Apagando uma a uma: ${Math.min(i + LOTE, ids.length)} de ${ids.length}...`,
+                        "info"
+                    );
+                }
+            }
+        }
+        let texto =
+            `Exclusão em massa concluída: ${excluidas} de ` +
+            `${ids.length} excluída(s).`;
+        if (usouReserva) {
+            texto += " (via exclusão uma a uma, pois a chamada em massa falhou na rede)";
+        }
+        if (falhas.length) {
+            texto += ` Falhas (${falhas.length}): ` +
+                falhas.map(f => `#${f.id} — ${f.erro}`).join("; ");
+        }
+        notificar(texto, falhas.length ? "warning" : "success");
+        await carregarRegistros();
+    }
+
+    /* =====================================================
+       EVENTOS
+       ===================================================== */
+
+    function conectarEventos() {
+        $("form-intimacao")?.addEventListener("submit", salvarNovoRegistro);
+        $("form-editar-intimacao")?.addEventListener("submit", salvarEdicao);
+        $("btn-sair")?.addEventListener("click", sairDoSistema);
+
+        $("btn-confirmar-exclusao")?.addEventListener(
+            "click",
+            confirmarExclusao
+        );
+
+        $("lista-exclusoes-pendentes")?.addEventListener("click", evento => {
+            const botao = evento.target.closest("button[data-acao-exclusao]");
+            if (!botao) return;
+
+            const acao = botao.dataset.acaoExclusao;
+            const id = botao.dataset.id;
+
+            if (acao === "excluir-definitivo") confirmarExclusaoDefinitiva(id);
+            if (acao === "restaurar") restaurarExclusao(id);
+        });
+
+        $("btn-analisar-arquivo")?.addEventListener("click", analisarArquivo);
+        $("btn-confirmar-importacao")?.addEventListener(
+            "click",
+            confirmarImportacao
+        );
+
+        $("btn-baixar-modelo-csv")?.addEventListener("click", baixarModeloCSV);
+        $("btn-baixar-modelo-json")?.addEventListener("click", baixarModeloJSON);
+        $("btn-exportar-json")?.addEventListener("click", exportarJSON);
+        $("btn-exportar-csv")?.addEventListener("click", exportarCSV);
+        $("btn-excluir-em-massa")?.addEventListener("click", excluirIntimacoesEmMassa);
+
+        // Ajuste 08/12/2026: "Selecionar todas" como botão visível —
+        // o checkbox do cabeçalho some no celular. Marca todas as
+        // linhas filtradas que estão na tela.
+        $("btn-selecionar-todas-ti")?.addEventListener("click", () => {
+            document.querySelectorAll(".checkbox-intimacao:not(:disabled)").forEach(c => {
+                c.checked = true;
+            });
+            const todos = $("selecionar-todas-intimacoes");
+            if (todos) todos.checked = true;
+            atualizarBotaoExcluirEmMassa();
+            notificar(
+                `${document.querySelectorAll(".checkbox-intimacao:checked").length} intimação(ões) selecionada(s).`,
+                "info"
+            );
+        });
+
+        $("selecionar-todas-intimacoes")?.addEventListener("change", evento => {
+            document.querySelectorAll(".checkbox-intimacao:not(:disabled)").forEach(c => {
+                c.checked = evento.target.checked;
+            });
+            atualizarBotaoExcluirEmMassa();
+        });
+
+        $("lista-intimacoes")?.addEventListener("change", evento => {
+            if (evento.target.matches(".checkbox-intimacao")) {
+                atualizarBotaoExcluirEmMassa();
+            }
+        });
+
+        $("form-filtros")?.addEventListener("submit", evento => {
+            evento.preventDefault();
+            aplicarFiltros();
+        });
+
+        ["filtro-busca", "filtro-categoria", "filtro-cartorio"].forEach(id => {
+            $(id)?.addEventListener("input", aplicarFiltros);
+            $(id)?.addEventListener("change", aplicarFiltros);
+        });
+
+        $("btn-limpar-filtros")?.addEventListener("click", () => {
+            $("form-filtros")?.reset();
+            aplicarFiltros();
+        });
+
+        $("btn-limpar-formulario")?.addEventListener("click", () => {
+            $("form-intimacao")?.reset();
+            $("form-intimacao")?.classList.remove("was-validated");
+        });
+
+        $("lista-intimacoes")?.addEventListener("click", evento => {
+            const botao = evento.target.closest("button[data-acao]");
+            if (!botao) return;
+
+            const acao = botao.dataset.acao;
+            const id = botao.dataset.id;
+
+            if (acao === "editar") prepararEdicao(id);
+            if (acao === "historico") consultarHistorico(id);
+            if (acao === "excluir") prepararExclusao(id);
+        });
+
+        [
+            "cartorio",
+            "filtro-cartorio",
+            "editar-cartorio"
+        ].forEach(id => {
+            const select = $(id);
+            if (!select) return;
+
+            Array.from(select.options).forEach(opcao => {
+                if (CARTORIOS[opcao.value]) {
+                    opcao.textContent = CARTORIOS[opcao.value];
+                }
+            });
+        });
+    }
+
+    /* =====================================================
+       INICIALIZAÇÃO
+       ===================================================== */
+
+    try {
+        conectarEventos();
+
+        const autorizado = await iniciarSupabase();
+
+        if (!autorizado) return;
+
+        await carregarRegistros();
+
+        supabase.auth.onAuthStateChange((evento, sessao) => {
+            if (evento === "SIGNED_OUT" || !sessao?.user) {
+                bloquearSistema(
+                    "Sua sessão terminou. Entre novamente pelo login do AtoNexo."
+                );
+            } else if (sessao.user.id !== usuarioAtual?.id) {
+                /*
+                 * Evita manter os dados de uma conta anterior na tela
+                 * após uma troca de sessão.
+                 */
+                window.location.reload();
+            }
+        });
+
+    } catch (erro) {
+        console.error("[AtoNexo]", erro);
+
+        bloquearSistema(
+            "Não foi possível iniciar a integração com o Supabase: " +
+            erroLegivel(erro)
+        );
+    }
+})();
+</script>
+    <!-- JS DO BOOTSTRAP-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
